@@ -16,7 +16,7 @@ public class BackgroundRendererMixin {
     @Inject(method = "render", at = @At("RETURN"))
     private static void onRenderFog(Camera camera, float tickDelta, ClientWorld world, int i, float f, CallbackInfo ci) {
         if (SkewVisualsClient.CONFIG.customFog) {
-            RenderSystem.fogColor(
+            RenderSystem.clearColor(
                     SkewVisualsClient.CONFIG.fogRed,
                     SkewVisualsClient.CONFIG.fogGreen,
                     SkewVisualsClient.CONFIG.fogBlue,
