@@ -9,7 +9,7 @@ import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
 import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents;
 import net.fabricmc.fabric.api.event.player.AttackEntityCallback;
-import net.minecraft.client.options.KeyBind;
+import net.minecraft.client.option.KeyBinding;
 import net.minecraft.client.util.InputUtil;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
@@ -22,8 +22,8 @@ import java.util.Random;
 
 public class SkewVisualsClient implements ClientModInitializer {
     public static VisualConfig CONFIG;
-    public static KeyBind MENU_KEY;
-    public static KeyBind ZOOM_KEY;
+    public static KeyBinding MENU_KEY;
+    public static KeyBinding ZOOM_KEY;
     public static LivingEntity LAST_TARGET = null;
     public static long LAST_TARGET_TIME = 0L;
     private static final Random RANDOM = new Random();
@@ -32,14 +32,14 @@ public class SkewVisualsClient implements ClientModInitializer {
     public void onInitializeClient() {
         CONFIG = VisualConfig.load();
 
-        MENU_KEY = KeyBindingHelper.registerKeyBinding(new KeyBind(
+        MENU_KEY = KeyBindingHelper.registerKeyBinding(new KeyBinding(
                 "key.skewvisuals.menu",
                 InputUtil.Type.KEYSYM,
                 GLFW.GLFW_KEY_RIGHT_SHIFT,
                 "Skew Visuals"
         ));
 
-        ZOOM_KEY = KeyBindingHelper.registerKeyBinding(new KeyBind(
+        ZOOM_KEY = KeyBindingHelper.registerKeyBinding(new KeyBinding(
                 "key.skewvisuals.zoom",
                 InputUtil.Type.KEYSYM,
                 GLFW.GLFW_KEY_C,
