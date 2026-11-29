@@ -48,6 +48,7 @@ public class InGameHudMixin extends DrawableHelper {
             fill(matrices, cx + 2, cy + 1, cx + 4, cy + 2, yellow);
         }
     }
+
     @Inject(method = "render", at = @At("TAIL"))
     private void onRenderHud(MatrixStack matrices, float tickDelta, CallbackInfo ci) {
         MinecraftClient mc = MinecraftClient.getInstance();
@@ -91,6 +92,6 @@ public class InGameHudMixin extends DrawableHelper {
     private void drawKey(MatrixStack m, MinecraftClient mc, String label, int x, int y, boolean pressed, int accent) {
         int w = label.length() > 1 ? 31 : 20;
         fill(m, x, y, x + w, y + 20, pressed ? accent : 0x99111118);
-        drawCenteredString(m, mc.textRenderer, label, x + w / 2, y + 6, 0xFFFFFFFF);
+        drawCenteredText(m, mc.textRenderer, label, x + w / 2, y + 6, 0xFFFFFFFF);
     }
 }
