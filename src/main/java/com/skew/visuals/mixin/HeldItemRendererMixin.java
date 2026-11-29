@@ -1,12 +1,9 @@
 package com.skew.visuals.mixin;
 
-import com.mojang.blaze3d.systems.RenderSystem;
 import com.skew.visuals.SkewVisualsClient;
-import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.network.AbstractClientPlayerEntity;
 import net.minecraft.client.render.VertexConsumerProvider;
 import net.minecraft.client.render.item.HeldItemRenderer;
-import net.minecraft.client.render.model.json.ModelTransformation;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.Arm;
@@ -32,16 +29,6 @@ public class HeldItemRendererMixin {
             matrices.translate(SkewVisualsClient.CONFIG.leftX, SkewVisualsClient.CONFIG.leftY, SkewVisualsClient.CONFIG.leftZ);
             float s = SkewVisualsClient.CONFIG.leftScale;
             matrices.scale(s, s, s);
-        }
-    }
-
-    @Inject(method = "renderFireOverlay", at = @At("HEAD"))
-    private static void onRenderFire(MinecraftClient client, MatrixStack matrices, CallbackInfo ci) {
-        if (SkewVisualsClient.CONFIG.lowFire) {
-            matrices.translate(0.0, -0.28, 0.0);
-        }
-        if (SkewVisualsClient.CONFIG.customFireColor) {
-            RenderSystem.color4f(0.65f, 0.25f, 1.0f, 0.9f);
         }
     }
 }
