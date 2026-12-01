@@ -2,7 +2,7 @@
 package com.skew.visuals.gui;
 
 import com.skew.visuals.SkewVisualsClient;
-import com.skew.visuals.manager.FriendTracker;
+import com.skew.visuals.manager.FriendManager;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.gui.widget.TextFieldWidget;
@@ -234,7 +234,7 @@ private interface BoolConsumer { void accept(boolean val); }
             int fy = y + 64;
             for (int i = 0; i < Math.min(SkewVisualsClient.CONFIG.friends.size(), 6); i++) {
                 String fname = SkewVisualsClient.CONFIG.friends.get(i);
-                boolean online = FriendTracker.isOnline(fname);
+                boolean online = FriendManager.isOnline(fname);
                 drawStringWithShadow(matrices, this.textRenderer,
                         (online ? "§a[ONLINE] §f" : "§7[OFFLINE] §f") + fname,
                         x + 145, fy + i * 22, 0xFFFFFF);
