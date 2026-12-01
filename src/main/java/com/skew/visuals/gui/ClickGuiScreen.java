@@ -3,16 +3,16 @@ package com.skew.visuals.gui;
 import com.skew.visuals.SkewVisualsClient;
 import com.skew.visuals.manager.FriendTracker;
 import net.minecraft.client.gui.screen.Screen;
-import net.minecraft.client.gui.screen.advancement.AdvancementsScreen;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.gui.widget.TextFieldWidget;
+import net.minecraft.client.util.NetworkUtils;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.text.LiteralText;
 
 import java.awt.Color;
 
 public class ClickGuiScreen extends Screen {
-    private int currentTab = 0; // 0:Combat, 1:Player, 2:Hands, 3:World&HUD, 4:Friends, 5:Settings
+    private int currentTab = 0;
     private TextFieldWidget friendField;
     private String coopStatus = "";
 
@@ -53,12 +53,11 @@ public class ClickGuiScreen extends Screen {
                     }));
         }
 
-        // Кнопка быстрого открытия мира для друзей (работает с любого лаунчера по LAN/туннелю)
         addButton(new ButtonWidget(x + 10, y + h - 30, 118, 20,
                 new LiteralText(t("§dОткрыть мир", "§dHost Co-op")),
                 btn -> {
                     if (this.client != null && this.client.isInSingleplayer() && this.client.getServer() != null) {
-                        int port = net.minecraft.client.util.NetworkUtils.findLocalPort();
+                        int port = NetworkUtils.findLocalPort();
                         if (this.client.getServer().openToLan(this.client.getServer().getDefaultGameMode(), false, port)) {
                             coopStatus = t("§aМир открыт! Порт: " + port, "§aWorld Open! Port: " + port);
                         }
@@ -116,7 +115,92 @@ public class ClickGuiScreen extends Screen {
             addToggle(cx + bw + 6, cy + 48, bw, t("Шлейф игрока", "Player Trail"), SkewVisualsClient.CONFIG.playerTrail, v -> SkewVisualsClient.CONFIG.playerTrail = v);
 
             addToggle(cx, cy + 72, bw * 2 + 6, "Auto-Sprint (Авто-бег)", SkewVisualsClient.CONFIG.autoSprint, v -> SkewVisualsClient.CONFIG.autoSprint = v);
-
-        } else if (currentTab == 2) {
+            } else if (currentTab == 2) {
             addToggle(cx, cy, bw * 2 + 6, t("ViewModel (Размер рук)", "ViewModel"), SkewVisualsClient.CONFIG.viewModel, v -> SkewVisualsClient.CONFIG.viewModel = v);
-            addButton(new ButtonWidget(c
+            addButton(new ButtonWidget(cx, cy + 24, bw, 20, new LiteralText(t("Правая +", "Right +")), b -> { SkewVisualsClient.CONFIG.rightScale = Math.min(1.5f, SkewVisualsClient.CONFIG.rightScale + 0.05f); SkewVisualsClient.CONFIG.save(); }));
+            addButton(new ButtonWidget(cx + bw + 6, cy + 24, bw, 20, new LiteralText(t("Правая -", "Right -")), b -> { SkewVisualsClient.CONFIG.rightScale = Math.max(0.4f, SkewVisualsClient.CONFIG.rightScale - 0.05f); SkewVisualsClient.CONFIG.save(); }));
+            addButton(new ButtonWidget(cx, cy + 48, bw, 20, new LiteralText(t("Левая +", "Left +")), b -> { SkewVisualsClient.CONFIG.leftScale = Math.min(1.5f, SkewVisualsClient.CONFIG.leftScale + 0.05f); SkewVisualsClient.CONFIG.save(); }));
+            addButton(new ButtonWidget(cx + bw + 6, cy + 48, bw, 20, new LiteralText(t("Левая -", "Left -")), b -> { SkewVisualsClient.CONFIG.leftScale = Math.max(0.4f, SkewVisualsClient.CONFIG.leftScale - 0.05f); SkewVisualsClient.CONFIG.save(); }));
+
+            addToggle(cx, cy + 72, bw, t("Низкий огонь", "Low Fire"), SkewVisualsClient.CONFIG.lowFire, v -> SkewVisualsClient.CONFIG.lowFire = v);
+            addToggle(cx + bw + 6, cy + 72, bw, t("Кибер-огонь", "Cyber Fire"), SkewVisualsClient.CONFIG.customFireColor, v -> SkewVisualsClient.CONFIG.customFireColor = v);
+
+            addToggle(cx, cy + 96, bw, t("Компакт. тотем/щит", "Compact Totem/Shield"), SkewVisualsClient.CONFIG.compactShieldTotem, v -> SkewVisualsClient.CONFIG.compactShieldTotem = v);
+            addToggle(cx + bw + 6, cy + 96, bw, t("Убрать тыкву", "No Pumpkin Blur"), SkewVisualsClient.CONFIG.noPumpkinBlur, v -> SkewVisualsClient.CONFIG.noPumpkinBlur = v);
+
+        } else if (currentTab == 3) {
+            addToggle(cx, cy, bw, "Totem Counter", SkewVisualsClient.CONFIG.totemCounter, v -> SkewVisualsClient.CONFIG.totemCounter = v);
+            addToggle(cx + bw + 6, cy, bw, "Armor HUD", SkewVisualsClient.CONFIG.armorHud, v -> SkewVisualsClient.CONFIG.armorHud = v);
+
+            addToggle(cx, cy + 24, bw, "Potion HUD", SkewVisualsClient.CONFIG.potionHud, v -> SkewVisualsClient.CONFIG.potionHud = v);
+            addToggle(cx + bw + 6, cy + 24, bw, "Coords (XYZ)", SkewVisualsClient.CONFIG.coordsHud, v -> SkewVisualsClient.CONFIG.coordsHud = v);
+
+            addToggle(cx, cy + 48, bw, "Keystrokes + CPS", SkewVisualsClient.CONFIG.keystrokes, v -> SkewVisualsClient.CONFIG.keystrokes = v);
+            addToggle(cx + bw + 6, cy + 48, bw, "Watermark", SkewVisualsClient.CONFIG.watermark, v -> SkewVisualsClient.CONFIG.watermark = v);
+
+            addToggle(cx, cy + 72, bw, "Fullbright", SkewVisualsClient.CONFIG.fullbright, v -> SkewVisualsClient.CONFIG.fullbright = v);
+            addToggle(cx + bw + 6, cy + 72, bw, t("Без дождя", "No Weather"), SkewVisualsClient.CONFIG.noWeather, v -> SkewVisualsClient.CONFIG.noWeather = v);
+
+            String[] times = {"Server", "Night", "Sunset", "Day"};
+            addButton(new ButtonWidget(cx, cy + 96, bw, 20,
+                    new LiteralText(t("Время: ", "Time: ") + times[SkewVisualsClient.CONFIG.customTimeMode % 4]),
+                    b -> { SkewVisualsClient.CONFIG.customTimeMode = (SkewVisualsClient.CONFIG.customTimeMode + 1) % 4; SkewVisualsClient.CONFIG.save(); this.init(); }));
+
+            String[] ratios = {"16:9", "4:3", "16:10", "5:4"};
+            addButton(new ButtonWidget(cx + bw + 6, cy + 96, bw, 20,
+                    new LiteralText("Aspect: " + ratios[SkewVisualsClient.CONFIG.aspectRatioMode % 4]),
+                    b -> { SkewVisualsClient.CONFIG.aspectRatioMode = (SkewVisualsClient.CONFIG.aspectRatioMode + 1) % 4; SkewVisualsClient.CONFIG.save(); this.init(); }));
+
+            addToggle(cx, cy + 120, bw, "Block Overlay", SkewVisualsClient.CONFIG.blockOverlay, v -> SkewVisualsClient.CONFIG.blockOverlay = v);
+            addToggle(cx + bw + 6, cy + 120, bw, "Trajectories", SkewVisualsClient.CONFIG.trajectories, v -> SkewVisualsClient.CONFIG.trajectories = v);
+
+            addToggle(cx, cy + 144, bw, t("Цветной туман", "Custom Fog"), SkewVisualsClient.CONFIG.customFog, v -> SkewVisualsClient.CONFIG.customFog = v);
+            addButton(new ButtonWidget(cx + bw + 6, cy + 144, bw, 20,
+                    new LiteralText(t("§bРедактор HUD", "§bHUD Editor")),
+                    b -> { if (this.client != null) this.client.openScreen(new HudEditorScreen(this)); }));
+
+        } else if (currentTab == 4) {
+            friendField = new TextFieldWidget(this.textRenderer, cx, cy, 190, 20, new LiteralText("Nick"));
+            this.children.add(friendField);
+            addButton(new ButtonWidget(cx + 195, cy, 85, 20, new LiteralText(t("Добавить", "Add")), b -> {
+                String name = friendField.getText().trim();
+                if (!name.isEmpty() && !SkewVisualsClient.CONFIG.friends.contains(name)) {
+                    SkewVisualsClient.CONFIG.friends.add(name);
+                    SkewVisualsClient.CONFIG.save();
+                    this.init();
+                }
+            }));
+
+            int fy = cy + 28;
+            for (int i = 0; i < Math.min(SkewVisualsClient.CONFIG.friends.size(), 6); i++) {
+                final String fname = SkewVisualsClient.CONFIG.friends.get(i);
+                addButton(new ButtonWidget(cx + 220, fy + i * 22, 60, 18, new LiteralText("§cX"), b -> {
+                    SkewVisualsClient.CONFIG.friends.remove(fname);
+                    SkewVisualsClient.CONFIG.save();
+                    this.init();
+                }));
+            }
+        } else if (currentTab == 5) {
+            addButton(new ButtonWidget(cx, cy, bw * 2 + 6, 20,
+                    new LiteralText(t("Язык / Language: Русский", "Language: English")),
+                    b -> { SkewVisualsClient.CONFIG.russian = !SkewVisualsClient.CONFIG.russian; SkewVisualsClient.CONFIG.save(); this.init(); }));
+            addToggle(cx, cy + 24, bw * 2 + 6, t("RGB Перелив рамки", "RGB Border"), SkewVisualsClient.CONFIG.rgbBorder, v -> SkewVisualsClient.CONFIG.rgbBorder = v);
+
+            addButton(new ButtonWidget(cx, cy + 52, 88, 20, new LiteralText("§dAnarchy"), b -> { SkewVisualsClient.CONFIG.applyPreset("Anarchy"); this.init(); }));
+            addButton(new ButtonWidget(cx + 94, cy + 52, 88, 20, new LiteralText("§bBedWars"), b -> { SkewVisualsClient.CONFIG.applyPreset("BedWars"); this.init(); }));
+            addButton(new ButtonWidget(cx + 188, cy + 52, 92, 20, new LiteralText("§7Default"), b -> { SkewVisualsClient.CONFIG.applyPreset("Default"); this.init(); }));
+        }
+    }
+
+    private interface BoolConsumer { void accept(boolean val); }
+
+    private void addToggle(int x, int y, int w, String label, boolean state, BoolConsumer setter) {
+        addButton(new ButtonWidget(x, y, w, 20,
+                new LiteralT
+super.render(matrices, mouseX, mouseY, delta);
+}
+@Override
+public boolean isPauseScreen() {
+return false;
+}
+}     
