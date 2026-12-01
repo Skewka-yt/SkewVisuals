@@ -31,7 +31,7 @@ public class CrosshairEditorScreen extends Screen {
         }
 
         addButton(new ButtonWidget(cx - 110, cy + 96, 70, 20, new LiteralText(ru ? "Очистить" : "Clear"), b -> {
-            SkewVisualsClient.CONFIG.customCrosshairGrid = new int;
+            SkewVisualsClient.CONFIG.customCrosshairGrid = new int[121];
             SkewVisualsClient.CONFIG.save();
         }));
 
