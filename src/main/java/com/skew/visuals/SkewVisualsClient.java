@@ -88,7 +88,7 @@ public class SkewVisualsClient implements ClientModInitializer {
                     COMBO_COUNT = 0;
                 }
 
-                // Kill Effect check
+               // Kill Effect check
                 if (CONFIG.killEffect && LAST_TARGET != null && !LAST_TARGET.isAlive()
                         && now - LAST_TARGET_TIME  {
             if (world.isClient && entity instanceof LivingEntity) {
