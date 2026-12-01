@@ -46,7 +46,7 @@ public class WorldVisualRenderer {
             }
             wasOnGround = player.isOnGround();
         }
-        if (SkewVisualsClient.CONFIG.playerTrail && player.getVelocity().horizontalLengthSquared() > 0.002) {
+      if (SkewVisualsClient.CONFIG.playerTrail && (player.getVelocity().x * player.getVelocity().x + player.getVelocity().z * player.getVelocity().z) > 0.002) {
             TRAIL.add(new TrailPoint(player.getPos().add(0, 0.1, 0)));
         }
         long now = System.currentTimeMillis();
