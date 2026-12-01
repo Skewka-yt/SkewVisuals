@@ -66,13 +66,11 @@ public class SkewVisualsClient implements ClientModInitializer {
                 FriendTracker.tick(client);
                 WorldVisualRenderer.tickPlayer(client.player);
 
-                // Auto-Sprint
                 if (CONFIG.autoSprint && client.options.keyForward.isPressed()
                         && !client.player.isSneaking() && !client.player.horizontalCollision) {
                     client.player.setSprinting(true);
                 }
 
-                // CPS Counter
                 long now = System.currentTimeMillis();
                 boolean lmb = client.options.keyAttack.isPressed();
                 boolean rmb = client.options.keyUse.isPressed();
@@ -83,15 +81,14 @@ public class SkewVisualsClient implements ClientModInitializer {
                 LMB_CLICKS.removeIf(t -> now - t > 1000L);
                 RMB_CLICKS.removeIf(t -> now - t > 1000L);
 
-                // Reset combo if damaged or timeout
                 if (client.player.hurtTime > 0 || now - LAST_TARGET_TIME > 5000L) {
                     COMBO_COUNT = 0;
                 }
 
-              // Kill Effect check
                 if (CONFIG.killEffect && LAST_TARGET != null && !LAST_TARGET.isAlive()
                         && now - LAST_TARGET_TIME  {
             if (world.isClient && entity instanceof LivingEntity) {
+                LivingEntity target = (LivingEntity) entity;
                 if (LAST_TARGET == target && System.currentTimeMillis() - LAST_TARGET_TIME < 3500L) {
                     COMBO_COUNT++;
                 } else {
