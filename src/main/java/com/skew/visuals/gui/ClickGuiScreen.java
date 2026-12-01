@@ -1,3 +1,4 @@
+
 package com.skew.visuals.gui;
 
 import com.skew.visuals.SkewVisualsClient;
@@ -191,16 +192,68 @@ public class ClickGuiScreen extends Screen {
             addButton(new ButtonWidget(cx + 188, cy + 52, 92, 20, new LiteralText("§7Default"), b -> { SkewVisualsClient.CONFIG.applyPreset("Default"); this.init(); }));
         }
     }
-
-    private interface BoolConsumer { void accept(boolean val); }
+private interface BoolConsumer { void accept(boolean val); }
 
     private void addToggle(int x, int y, int w, String label, boolean state, BoolConsumer setter) {
         addButton(new ButtonWidget(x, y, w, 20,
-                new LiteralT
-super.render(matrices, mouseX, mouseY, delta);
+                new LiteralText(label + ": " + (state ? "§aON" : "§cOFF")),
+                btn -> {
+                    boolean next = !state;
+                    setter.accept(next);
+                    SkewVisualsClient.CONFIG.save();
+                    this.init();
+                }));
+    }
+
+    @Override
+    public void render(MatrixStack matrices, int mouseX, int mouseY, float delta) {
+        this.renderBackground(matrices);
+        int w = 440;
+        int h = 255;
+        int x = (this.width - w) / 2;
+        int y = (this.height - h) / 2;
+
+        int borderCol = SkewVisualsClient.CONFIG.rgbBorder
+                ? Color.HSBtoRGB((System.currentTimeMillis() % 4000L) / 4000.0f, 0.8f, 1.0f)
+                : SkewVisualsClient.CONFIG.accentColor;
+
+        fill(matrices, x - 2, y - 2, x + w + 2, y + h + 2, borderCol);
+        fill(matrices, x, y, x + w, y + h, 0xEE0D0D14);
+        fill(matrices, x, y, x + w, y + 24, 0xFF161622);
+        fill(matrices, x + 133, y + 28, x + 134, y + h - 8, 0x44FFFFFF);
+
+        drawStringWithShadow(matrices, this.textRenderer, "§b§lSKEW VISUALS §fv1.1", x + 10, y + 8, 0xFFFFFF);
+        drawStringWithShadow(matrices, this.textRenderer, "§7by SKEW_YT", x + w - 75, y + 8, 0xAAAAAA);
+
+        if (!coopStatus.isEmpty()) {
+            drawStringWithShadow(matrices, this.textRenderer, coopStatus, x + 140, y + h - 18, 0xFFFFFF);
+        }
+
+        if (currentTab == 4) {
+            if (friendField != null) friendField.render(matrices, mouseX, mouseY, delta);
+            int fy = y + 64;
+            for (int i = 0; i < Math.min(SkewVisualsClient.CONFIG.friends.size(), 6); i++) {
+                String fname = SkewVisualsClient.CONFIG.friends.get(i);
+                boolean online = FriendTracker.isOnline(fname);
+                drawStringWithShadow(matrices, this.textRenderer,
+                        (online ? "§a[ONLINE] §f" : "§7[OFFLINE] §f") + fname,
+                        x + 145, fy + i * 22, 0xFFFFFF);
+            }
+        } else if (currentTab == 5) {
+            int iy = y + 115;
+            fill(matrices, x + 140, iy - 6, x + w - 12, iy + 95, 0x661E1E2E);
+            drawStringWithShadow(matrices, this.textRenderer, t("§dКоманда проекта Skew Visuals:", "§dSkew Visuals Team:"), x + 148, iy, 0xFFFFFF);
+            drawStringWithShadow(matrices, this.textRenderer, "§5[DEV] §fSKEW_YT §7- Creator & Developer", x + 148, iy + 18, 0xFFFFFF);
+            drawStringWithShadow(matrices, this.textRenderer, "§b[BETA] §fKm1t1ion_YT §7- Beta Tester", x + 148, iy + 34, 0xFFFFFF);
+            drawStringWithShadow(matrices, this.textRenderer, "§b[BETA] §fsyxar1k §7- Beta Tester", x + 148, iy + 50, 0xFFFFFF);
+            drawStringWithShadow(matrices, this.textRenderer, t("§7Привязка к железу: §aОтключена (Свободный доступ)", "§7HWID Lock: §aDisabled (Free Access)"), x + 148, iy + 72, 0xAAAAAA);
+        }
+
+        super.render(matrices, mouseX, mouseY, delta);
+    }
+
+    @Override
+    public boolean isPauseScreen() {
+        return false;
+    }
 }
-@Override
-public boolean isPauseScreen() {
-return false;
-}
-}     
