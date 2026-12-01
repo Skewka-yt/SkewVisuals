@@ -6,6 +6,8 @@ import net.minecraft.client.render.VertexConsumerProvider;
 import net.minecraft.client.render.item.HeldItemRenderer;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.item.ItemStack;
+import net.minecraft.item.Items;
+import net.minecraft.item.ShieldItem;
 import net.minecraft.util.Arm;
 import net.minecraft.util.Hand;
 import org.spongepowered.asm.mixin.Mixin;
@@ -18,6 +20,10 @@ public class HeldItemRendererMixin {
 
     @Inject(method = "renderFirstPersonItem", at = @At("HEAD"))
     private void onRenderHand(AbstractClientPlayerEntity player, float tickDelta, float pitch, Hand hand, float swingProgress, ItemStack item, float equipProgress, MatrixStack matrices, VertexConsumerProvider vertexConsumers, int light, CallbackInfo ci) {
+        if (SkewVisualsClient.CONFIG.compactShieldTotem && (item.getItem() instanceof ShieldItem || item.getItem() == Items.TOTEM_OF_UNDYING)) {
+            matrices.translate(0.0, -0.08, 0.0);
+            matrices.scale(0.75f, 0.75f, 0.75f);
+        }
         if (!SkewVisualsClient.CONFIG.viewModel) return;
         boolean right = (hand == Hand.MAIN_HAND && player.getMainArm() == Arm.RIGHT)
                 || (hand == Hand.OFF_HAND && player.getMainArm() == Arm.LEFT);
