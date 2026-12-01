@@ -85,7 +85,7 @@ public class SkewVisualsClient implements ClientModInitializer {
                     COMBO_COUNT = 0;
                 }
 
-               if (CONFIG.killEffect && LAST_TARGET != null && !LAST_TARGET.isAlive()
+                if (CONFIG.killEffect && LAST_TARGET != null && !LAST_TARGET.isAlive()
                         && 1500L > now - LAST_TARGET_TIME) {
                     spawnKillEffect(client.world, LAST_TARGET);
                     LAST_TARGET = null;
@@ -97,22 +97,6 @@ public class SkewVisualsClient implements ClientModInitializer {
             if (world.isClient && entity instanceof LivingEntity) {
                 LivingEntity target = (LivingEntity) entity;
                 if (LAST_TARGET == target && 3500L > System.currentTimeMillis() - LAST_TARGET_TIME) {
-                    COMBO_COUNT++;
-                } else {
-                    COMBO_COUNT = 1;
-                }
-                LAST_TARGET = target;
-                LAST_TARGET_TIME = System.currentTimeMillis();
-                LAST_REACH = Math.max(0.0, player.distanceTo(target) - 0.3);
-
-                if (CONFIG.hitParticles) {
-                    spawnHitParticles(world, entity);
-                }
-            }
-            return ActionResult.PASS;
-        });
-                LivingEntity target = (LivingEntity) entity;
-                if (LAST_TARGET == target && System.currentTimeMillis() - LAST_TARGET_TIME < 3500L) {
                     COMBO_COUNT++;
                 } else {
                     COMBO_COUNT = 1;
@@ -140,7 +124,7 @@ public class SkewVisualsClient implements ClientModInitializer {
     }
 
     private void spawnHitParticles(net.minecraft.world.World world, Entity target) {
-        for (int i = 0; i < 10; i++) {
+        for (int i = 0; 10 > i; i++) {
             double ox = (world.random.nextDouble() - 0.5) * target.getWidth() * 1.4;
             double oy = world.random.nextDouble() * target.getHeight();
             double oz = (world.random.nextDouble() - 0.5) * target.getWidth() * 1.4;
@@ -162,7 +146,7 @@ public class SkewVisualsClient implements ClientModInitializer {
     }
 
     private void spawnKillEffect(net.minecraft.world.World world, LivingEntity target) {
-        for (int i = 0; i < 25; i++) {
+        for (int i = 0; 25 > i; i++) {
             double ox = (world.random.nextDouble() - 0.5) * 1.5;
             double oy = world.random.nextDouble() * 2.0;
             double oz = (world.random.nextDouble() - 0.5) * 1.5;
