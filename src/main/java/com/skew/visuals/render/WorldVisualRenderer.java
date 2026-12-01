@@ -204,7 +204,7 @@ if (SkewVisualsClient.CONFIG.jumpCircles) {
                 {0,1,0},{1,1,0},{1,1,1},{0,1,1},{0,1,0}
         };
         for (float[] p : pts) {
-            buf.vertex(mat, p, p, p).color(0.0f, 0.96f, 0.83f, 0.9f).next();
+          buf.vertex(mat, p[0], p[1], p[2]).color(0.0f, 0.96f, 0.83f, 0.9f).next();
         }
         tess.draw();
         matrices.pop();
