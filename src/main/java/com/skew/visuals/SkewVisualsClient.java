@@ -2,7 +2,7 @@ package com.skew.visuals;
 
 import com.skew.visuals.config.VisualConfig;
 import com.skew.visuals.gui.ClickGuiScreen;
-import com.skew.visuals.manager.FriendTracker;
+import com.skew.visuals.manager.FriendManager;
 import com.skew.visuals.render.WorldVisualRenderer;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
@@ -63,7 +63,7 @@ public class SkewVisualsClient implements ClientModInitializer {
             }
 
             if (client.player != null && client.world != null) {
-                FriendTracker.tick(client);
+                FriendManager.tick(client);
                 WorldVisualRenderer.tickPlayer(client.player);
 
                 if (CONFIG.autoSprint && client.options.keyForward.isPressed()
