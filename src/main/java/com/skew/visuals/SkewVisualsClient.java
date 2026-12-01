@@ -85,9 +85,32 @@ public class SkewVisualsClient implements ClientModInitializer {
                     COMBO_COUNT = 0;
                 }
 
-                if (CONFIG.killEffect && LAST_TARGET != null && !LAST_TARGET.isAlive()
-                        && now - LAST_TARGET_TIME  {
+               if (CONFIG.killEffect && LAST_TARGET != null && !LAST_TARGET.isAlive()
+                        && 1500L > now - LAST_TARGET_TIME) {
+                    spawnKillEffect(client.world, LAST_TARGET);
+                    LAST_TARGET = null;
+                }
+            }
+        });
+
+        AttackEntityCallback.EVENT.register((player, world, hand, entity, hitResult) -> {
             if (world.isClient && entity instanceof LivingEntity) {
+                LivingEntity target = (LivingEntity) entity;
+                if (LAST_TARGET == target && 3500L > System.currentTimeMillis() - LAST_TARGET_TIME) {
+                    COMBO_COUNT++;
+                } else {
+                    COMBO_COUNT = 1;
+                }
+                LAST_TARGET = target;
+                LAST_TARGET_TIME = System.currentTimeMillis();
+                LAST_REACH = Math.max(0.0, player.distanceTo(target) - 0.3);
+
+                if (CONFIG.hitParticles) {
+                    spawnHitParticles(world, entity);
+                }
+            }
+            return ActionResult.PASS;
+        });
                 LivingEntity target = (LivingEntity) entity;
                 if (LAST_TARGET == target && System.currentTimeMillis() - LAST_TARGET_TIME < 3500L) {
                     COMBO_COUNT++;
