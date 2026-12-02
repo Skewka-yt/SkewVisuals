@@ -1,6 +1,7 @@
 package com.skew.visuals.gui;
 
 import com.skew.visuals.SkewVisualsClient;
+import com.skew.visuals.config.VisualConfig;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.util.math.MatrixStack;
@@ -25,20 +26,18 @@ public class CrosshairEditorScreen extends Screen {
         int cy = this.height / 2;
         boolean ru = SkewVisualsClient.CONFIG.russian;
 
-        for (int i = 0; i < palette.length; i++) {
+        for (int i = 0; palette.length > i; i++) {
             final int col = palette[i];
-            addButton(new ButtonWidget(cx - 110 + i * 28, cy + 72, 24, 18, new LiteralText("■"), b -> selectedColor = col));
+            addButton(new ButtonWidget(cx - 110 + i * 28, cy + 72, 24, 18, new LiteralText(""), b -> selectedColor = col));
         }
 
         addButton(new ButtonWidget(cx - 110, cy + 96, 70, 20, new LiteralText(ru ? "Очистить" : "Clear"), b -> {
-            SkewVisualsClient.CONFIG.customCrosshairGrid = new int[121];
-            SkewVisualsClient.CONFIG.save();
+            SkewVisualsClient.CONFIG.customGrid = VisualConfig.createEmptyGrid();
         }));
 
         addButton(new ButtonWidget(cx - 35, cy + 96, 70, 20, new LiteralText("RGB: " + (SkewVisualsClient.CONFIG.crosshairRgb ? "ON" : "OFF")), b -> {
             SkewVisualsClient.CONFIG.crosshairRgb = !SkewVisualsClient.CONFIG.crosshairRgb;
             b.setMessage(new LiteralText("RGB: " + (SkewVisualsClient.CONFIG.crosshairRgb ? "ON" : "OFF")));
-            SkewVisualsClient.CONFIG.save();
         }));
 
         addButton(new ButtonWidget(cx + 40, cy + 96, 70, 20, new LiteralText(ru ? "Готово" : "Done"), b -> {
@@ -59,22 +58,32 @@ public class CrosshairEditorScreen extends Screen {
 
         fill(matrices, startX - 8, startY - 24, startX + 11 * cell + 8, startY + 11 * cell + 8, 0xE610101A);
         boolean ru = SkewVisualsClient.CONFIG.russian;
-        drawCenteredText(matrices, this.textRenderer, ru ? "§dПиксельный редактор прицела (ЛКМ - рисовать, ПКМ - стереть)" : "§dPixel Crosshair Editor (LMB - Draw, RMB - Erase)", cx, startY - 16, 0xFFFFFF);
+        drawCenteredText(matrices, this.textRenderer, ru ? "§dРедактор прицела (ЛКМ - рисовать, ПКМ - стереть)" : "§dPixel Crosshair Editor (LMB - Draw, RMB - Erase)", cx, startY - 16, 0xFFFFFF);
 
-        for (int row = 0; row < 11; row++) {
-            for (int col = 0; col < 11; col++) {
+        for (int row = 0; 11 > row; row++) {
+            for (int col = 0; 11 > col; col++) {
                 int x = startX + col * cell;
                 int y = startY + row * cell;
                 int idx = row * 11 + col;
-                int bg = (row == 5 && col == 5) ? 0xFF2D2D44 : 0xFF1A1A28;
+                int bg = (row == 5 && col == 5) ? 0xFF3A3A55 : 0xFF1A1A28;
                 fill(matrices, x, y, x + cell - 1, y + cell - 1, bg);
-                int px = SkewVisualsClient.CONFIG.customCrosshairGrid[idx];
+                int px = SkewVisualsClient.CONFIG.customGrid.get(idx);
                 if (px != 0) {
                     fill(matrices, x + 1, y + 1, x + cell - 2, y + cell - 2, px);
                 }
             }
         }
+
         super.render(matrices, mouseX, mouseY, delta);
+
+        int py = this.height / 2 + 72;
+        for (int i = 0; palette.length > i; i++) {
+            int px = cx - 110 + i * 28;
+            if (palette[i] == selectedColor) {
+                fill(matrices, px - 1, py - 1, px + 25, py + 19, 0xFFFFFFFF);
+            }
+            fill(matrices, px + 3, py + 3, px + 21, py + 15, palette[i]);
+        }
     }
 
     @Override
@@ -97,10 +106,9 @@ public class CrosshairEditorScreen extends Screen {
         int startY = cy - (11 * cell) / 2;
         int col = (int) ((mouseX - startX) / cell);
         int row = (int) ((mouseY - startY) / cell);
-        if (col >= 0 && col < 11 && row >= 0 && row < 11) {
+        if (col >= 0 && 11 > col && row >= 0 && 11 > row) {
             int idx = row * 11 + col;
-            SkewVisualsClient.CONFIG.customCrosshairGrid[idx] = (button == 1) ? 0 : selectedColor;
-            SkewVisualsClient.CONFIG.save();
+            SkewVisualsClient.CONFIG.customGrid.set(idx, (button == 1) ? 0 : selectedColor);
         }
     }
 }
