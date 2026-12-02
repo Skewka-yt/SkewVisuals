@@ -139,7 +139,7 @@ public abstract class InGameHudMixin extends DrawableHelper {
         if (SkewVisualsClient.CONFIG.watermark) {
             int wx = SkewVisualsClient.CONFIG.watermarkX;
             int wy = SkewVisualsClient.CONFIG.watermarkY;
-            int fps = ((MinecraftClientAccessor) client).getCurrentFps();
+            String fps = client.fpsDebugString.split(" ")[0];
             String text = "§b§lSKEW VISUALS §7| §f" + fps + " FPS";
             int w = client.textRenderer.getWidth(text) + 12;
             fill(matrices, wx, wy, wx + w, wy + 16, 0xCC0E0E16);
