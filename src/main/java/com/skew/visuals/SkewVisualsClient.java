@@ -88,7 +88,7 @@ public class SkewVisualsClient implements ClientModInitializer {
                         default -> ParticleTypes.HEART;
                     };
                     for (int i = 0; 10 > i; i++) {
-                        world.addParticle(type, false, false,
+                       net.minecraft.client.MinecraftClient.getInstance().particleManager.addParticle(type,
                                 target.getX() + (world.random.nextDouble() - 0.5) * 0.8,
                                 target.getY() + target.getHeight() * 0.6,
                                 target.getZ() + (world.random.nextDouble() - 0.5) * 0.8,
