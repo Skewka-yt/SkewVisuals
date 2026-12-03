@@ -3,7 +3,7 @@ package com.skew.visuals.manager;
 import com.skew.visuals.SkewVisualsClient;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.network.PlayerListEntry;
-import net.minecraft.text.LiteralText;
+import net.minecraft.text.Text;
 
 import java.util.HashSet;
 import java.util.Set;
@@ -20,7 +20,7 @@ public class FriendManager {
                 if (friend.equalsIgnoreCase(name)) {
                     currentOnline.add(friend.toLowerCase());
                     if (!ONLINE_FRIENDS.contains(friend.toLowerCase())) {
-                        client.player.sendMessage(new LiteralText("§b[Skew Visuals] §aДруг " + name + " зашёл на сервер!"), false);
+                        client.player.sendMessage(Text.literal("§b[Skew Visuals] §aДруг " + name + " зашёл на сервер!"), false);
                     }
                 }
             }
