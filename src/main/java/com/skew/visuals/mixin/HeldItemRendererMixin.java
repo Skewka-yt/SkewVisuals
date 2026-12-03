@@ -19,9 +19,9 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public class HeldItemRendererMixin {
 
     @Inject(method = "renderFirstPersonItem", at = @At("HEAD"))
-    private void onRenderHand(AbstractClientPlayerEntity player, float tickDelta, float pitch, Hand hand, float swingProgress, ItemStack item, float equipProgress, MatrixStack matrices, VertexConsumerProvider vertexConsumers, int light, CallbackInfo ci) {
-        if (SkewVisualsClient.CONFIG.compactShieldTotem && (item.getItem() instanceof ShieldItem || item.getItem() == Items.TOTEM_OF_UNDYING)) {
-            matrices.translate(0.0, -0.08, 0.0);
+    private void onRenderHand(AbstractClientPlayerEntity player, float tickProgress, float pitch, Hand hand, float swingProgress, ItemStack item, float equipProgress, MatrixStack matrices, VertexConsumerProvider vertexConsumers, int light, CallbackInfo ci) {
+        if (SkewVisualsClient.CONFIG.compactShieldTotem && (item.getItem() instanceof ShieldItem || item.isOf(Items.TOTEM_OF_UNDYING))) {
+            matrices.translate(0.0f, -0.08f, 0.0f);
             matrices.scale(0.75f, 0.75f, 0.75f);
         }
         if (!SkewVisualsClient.CONFIG.viewModel) return;
