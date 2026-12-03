@@ -1,81 +1,81 @@
 package com.skew.visuals.gui;
 
 import com.skew.visuals.SkewVisualsClient;
+import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.widget.ButtonWidget;
-import net.minecraft.client.util.math.MatrixStack;
-import net.minecraft.text.LiteralText;
+import net.minecraft.text.Text;
 
 public class HudEditorScreen extends Screen {
     private final Screen parent;
-    private int dragging = -1; // 0:Watermark, 1:Keystrokes, 2:Armor, 3:Potion
+    private int dragging = -1;
     private int offX, offY;
 
     public HudEditorScreen(Screen parent) {
-        super(new LiteralText("HUD Editor"));
+        super(Text.literal("HUD Editor"));
         this.parent = parent;
     }
 
     @Override
     protected void init() {
         boolean ru = SkewVisualsClient.CONFIG.russian;
-        addButton(new ButtonWidget(this.width / 2 - 50, this.height - 30, 100, 20, new LiteralText(ru ? "Сохранить" : "Save"), b -> {
+        addDrawableChild(ButtonWidget.builder(Text.literal(ru ? "Сохранить и выйти" : "Save & Exit"), b -> {
             SkewVisualsClient.CONFIG.save();
-            if (this.client != null) this.client.openScreen(parent);
-        }));
+            if (this.client != null) this.client.setScreen(parent);
+        }).dimensions(this.width / 2 - 55, this.height - 30, 110, 20).build());
     }
 
     @Override
-    public void render(MatrixStack matrices, int mouseX, int mouseY, float delta) {
-        this.renderBackground(matrices);
+    public void render(DrawContext context, int mouseX, int mouseY, float delta) {
+        this.renderBackground(context, mouseX, mouseY, delta);
         boolean ru = SkewVisualsClient.CONFIG.russian;
-        drawCenteredText(matrices, this.textRenderer, ru ? "§bПеретаскивайте блоки HUD мышкой по экрану" : "§bDrag HUD elements anywhere on screen", this.width / 2, 12, 0xFFFFFF);
+        context.drawCenteredTextWithShadow(this.textRenderer, ru ? "§bПеретаскивайте элементы мышкой" : "§bDrag HUD elements with mouse", this.width / 2, 10, 0xFFFFFF);
 
-        drawBox(matrices, SkewVisualsClient.CONFIG.watermarkX, SkewVisualsClient.CONFIG.watermarkY, 125, 16, "Watermark");
-        drawBox(matrices, SkewVisualsClient.CONFIG.keystrokesX, SkewVisualsClient.CONFIG.keystrokesY, 64, 62, "Keystrokes");
-        drawBox(matrices, SkewVisualsClient.CONFIG.armorX, SkewVisualsClient.CONFIG.armorY, 80, 18, "Armor HUD");
-        drawBox(matrices, SkewVisualsClient.CONFIG.potionX, SkewVisualsClient.CONFIG.potionY, 95, 36, "Potion HUD");
+        drawBox(context, SkewVisualsClient.CONFIG.watermarkX, SkewVisualsClient.CONFIG.watermarkY, 120, 16, "Watermark");
+        drawBox(context, SkewVisualsClient.CONFIG.keystrokesX, SkewVisualsClient.CONFIG.keystrokesY, 64, 62, "Keystrokes");
+        drawBox(context, SkewVisualsClient.CONFIG.armorX, SkewVisualsClient.CONFIG.armorY, 80, 24, "Armor HUD");
+        drawBox(context, SkewVisualsClient.CONFIG.potionX, SkewVisualsClient.CONFIG.potionY, 90, 30, "Potion HUD");
 
-        super.render(matrices, mouseX, mouseY, delta);
+        super.render(context, mouseX, mouseY, delta);
     }
 
-    private void drawBox(MatrixStack matrices, int x, int y, int w, int h, String label) {
-        fill(matrices, x, y, x + w, y + h, 0xAA1E1E2E);
-        fill(matrices, x, y, x + w, y + 1, 0xFF00F5D4);
-        fill(matrices, x, y + h - 1, x + w, y + h, 0xFF00F5D4);
-        drawStringWithShadow(matrices, this.textRenderer, label, x + 4, y + 4, 0xFFFFFF);
+    private void drawBox(DrawContext context, int x, int y, int w, int h, String name) {
+        context.fill(x, y, x + w, y + h, 0x998A2BE2);
+        context.drawTextWithShadow(this.textRenderer, name, x + 4, y + 4, 0xFFFFFF);
     }
 
     @Override
-    public boolean mouseClicked(double mx, double my, int btn) {
-        if (hit(mx, my, SkewVisualsClient.CONFIG.watermarkX, SkewVisualsClient.CONFIG.watermarkY, 125, 16)) {
-            dragging = 0; offX = (int) mx - SkewVisualsClient.CONFIG.watermarkX; offY = (int) my - SkewVisualsClient.CONFIG.watermarkY;
-        } else if (hit(mx, my, SkewVisualsClient.CONFIG.keystrokesX, SkewVisualsClient.CONFIG.keystrokesY, 64, 62)) {
-            dragging = 1; offX = (int) mx - SkewVisualsClient.CONFIG.keystrokesX; offY = (int) my - SkewVisualsClient.CONFIG.keystrokesY;
-        } else if (hit(mx, my, SkewVisualsClient.CONFIG.armorX, SkewVisualsClient.CONFIG.armorY, 80, 18)) {
-            dragging = 2; offX = (int) mx - SkewVisualsClient.CONFIG.armorX; offY = (int) my - SkewVisualsClient.CONFIG.armorY;
-        } else if (hit(mx, my, SkewVisualsClient.CONFIG.potionX, SkewVisualsClient.CONFIG.potionY, 95, 36)) {
-            dragging = 3; offX = (int) mx - SkewVisualsClient.CONFIG.potionX; offY = (int) my - SkewVisualsClient.CONFIG.potionY;
+    public boolean mouseClicked(double mx, double my, int button) {
+        if (button == 0) {
+            if (hit(mx, my, SkewVisualsClient.CONFIG.watermarkX, SkewVisualsClient.CONFIG.watermarkY, 120, 16)) {
+                dragging = 0; offX = (int) mx - SkewVisualsClient.CONFIG.watermarkX; offY = (int) my - SkewVisualsClient.CONFIG.watermarkY;
+            } else if (hit(mx, my, SkewVisualsClient.CONFIG.keystrokesX, SkewVisualsClient.CONFIG.keystrokesY, 64, 62)) {
+                dragging = 1; offX = (int) mx - SkewVisualsClient.CONFIG.keystrokesX; offY = (int) my - SkewVisualsClient.CONFIG.keystrokesY;
+            } else if (hit(mx, my, SkewVisualsClient.CONFIG.armorX, SkewVisualsClient.CONFIG.armorY, 80, 24)) {
+                dragging = 2; offX = (int) mx - SkewVisualsClient.CONFIG.armorX; offY = (int) my - SkewVisualsClient.CONFIG.armorY;
+            } else if (hit(mx, my, SkewVisualsClient.CONFIG.potionX, SkewVisualsClient.CONFIG.potionY, 90, 30)) {
+                dragging = 3; offX = (int) mx - SkewVisualsClient.CONFIG.potionX; offY = (int) my - SkewVisualsClient.CONFIG.potionY;
+            }
         }
-        return super.mouseClicked(mx, my, btn);
+        return super.mouseClicked(mx, my, button);
     }
 
     @Override
-    public boolean mouseDragged(double mx, double my, int btn, double dx, double dy) {
+    public boolean mouseDragged(double mx, double my, int button, double dx, double dy) {
         if (dragging == 0) { SkewVisualsClient.CONFIG.watermarkX = (int) mx - offX; SkewVisualsClient.CONFIG.watermarkY = (int) my - offY; }
-        if (dragging == 1) { SkewVisualsClient.CONFIG.keystrokesX = (int) mx - offX; SkewVisualsClient.CONFIG.keystrokesY = (int) my - offY; }
-        if (dragging == 2) { SkewVisualsClient.CONFIG.armorX = (int) mx - offX; SkewVisualsClient.CONFIG.armorY = (int) my - offY; }
-        if (dragging == 3) { SkewVisualsClient.CONFIG.potionX = (int) mx - offX; SkewVisualsClient.CONFIG.potionY = (int) my - offY; }
-        return super.mouseDragged(mx, my, btn, dx, dy);
+        else if (dragging == 1) { SkewVisualsClient.CONFIG.keystrokesX = (int) mx - offX; SkewVisualsClient.CONFIG.keystrokesY = (int) my - offY; }
+        else if (dragging == 2) { SkewVisualsClient.CONFIG.armorX = (int) mx - offX; SkewVisualsClient.CONFIG.armorY = (int) my - offY; }
+        else if (dragging == 3) { SkewVisualsClient.CONFIG.potionX = (int) mx - offX; SkewVisualsClient.CONFIG.potionY = (int) my - offY; }
+        return super.mouseDragged(mx, my, button, dx, dy);
     }
 
     @Override
-    public boolean mouseReleased(double mx, double my, int btn) {
+    public boolean mouseReleased(double mx, double my, int button) {
         dragging = -1;
-        return super.mouseReleased(mx, my, btn);
+        return super.mouseReleased(mx, my, button);
     }
 
     private boolean hit(double mx, double my, int x, int y, int w, int h) {
-        return mx >= x && mx <= x + w && my >= y && my <= y + h;
+        return mx >= x && x + w >= mx && my >= y && y + h >= my;
     }
 }
