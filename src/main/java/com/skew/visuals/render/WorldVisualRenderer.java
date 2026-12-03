@@ -57,7 +57,7 @@ public class WorldVisualRenderer {
                 }
                 if (isSelf && SkewVisualsClient.CONFIG.feetAura) {
                     double ang = (System.currentTimeMillis() % 1800L) / 1800.0 * Math.PI * 2.0;
-                    client.particleManager.addParticle(ParticleTypes.DRAGON_BREATH,
+                    client.particleManager.addParticle(ParticleTypes.SOUL_FIRE_FLAME,
                             p.getX() + Math.cos(ang) * 0.6,
                             p.getY() + 0.08,
                             p.getZ() + Math.sin(ang) * 0.6,
