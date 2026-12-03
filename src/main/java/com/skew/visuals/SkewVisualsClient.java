@@ -11,7 +11,6 @@ import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents;
 import net.fabricmc.fabric.api.event.player.AttackEntityCallback;
 import net.minecraft.client.option.KeyBinding;
 import net.minecraft.client.util.InputUtil;
-import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.LightningEntity;
 import net.minecraft.entity.LivingEntity;
@@ -19,8 +18,8 @@ import net.minecraft.particle.ParticleTypes;
 import net.minecraft.util.ActionResult;
 import org.lwjgl.glfw.GLFW;
 
-import java.util.ArrayList;
-import java.util.List;
+import java.util.ArrayDeque;
+import java.util.Deque;
 
 public class SkewVisualsClient implements ClientModInitializer {
     public static VisualConfig CONFIG;
@@ -32,8 +31,8 @@ public class SkewVisualsClient implements ClientModInitializer {
     public static int COMBO_COUNT = 0;
     public static double LAST_REACH = 0.0;
 
-    private static final List<Long> LMB_CLICKS = new ArrayList<>();
-    private static final List<Long> RMB_CLICKS = new ArrayList<>();
+    private static final Deque<Long> LMB_CLICKS = new ArrayDeque<>();
+    private static final Deque<Long> RMB_CLICKS = new ArrayDeque<>();
     private static boolean prevLmb = false;
     private static boolean prevRmb = false;
 
@@ -42,121 +41,74 @@ public class SkewVisualsClient implements ClientModInitializer {
         CONFIG = VisualConfig.load();
 
         MENU_KEY = KeyBindingHelper.registerKeyBinding(new KeyBinding(
-                "key.skewvisuals.menu",
-                InputUtil.Type.KEYSYM,
-                GLFW.GLFW_KEY_RIGHT_SHIFT,
-                "category.skewvisuals"
+                "key.skewvisuals.menu", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_RIGHT_SHIFT, "category.skewvisuals"
         ));
-
         ZOOM_KEY = KeyBindingHelper.registerKeyBinding(new KeyBinding(
-                "key.skewvisuals.zoom",
-                InputUtil.Type.KEYSYM,
-                GLFW.GLFW_KEY_C,
-                "category.skewvisuals"
+                "key.skewvisuals.zoom", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_C, "category.skewvisuals"
         ));
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             while (MENU_KEY.wasPressed()) {
-                if (client.currentScreen == null) {
-                    client.openScreen(new ClickGuiScreen());
-                }
+                client.setScreen(new ClickGuiScreen());
+            }
+            if (client.player == null || client.world == null) return;
+
+            long now = System.currentTimeMillis();
+            boolean lmb = client.options.attackKey.isPressed();
+            boolean rmb = client.options.useKey.isPressed();
+            if (lmb && !prevLmb) LMB_CLICKS.addLast(now);
+            if (rmb && !prevRmb) RMB_CLICKS.addLast(now);
+            prevLmb = lmb;
+            prevRmb = rmb;
+            while (!LMB_CLICKS.isEmpty() && now - LMB_CLICKS.peekFirst() > 1000L) LMB_CLICKS.removeFirst();
+            while (!RMB_CLICKS.isEmpty() && now - RMB_CLICKS.peekFirst() > 1000L) RMB_CLICKS.removeFirst();
+
+            if (CONFIG.autoSprint && client.options.forwardKey.isPressed() && !client.player.isSneaking() && !client.player.horizontalCollision) {
+                client.player.setSprinting(true);
             }
 
-            if (client.player != null && client.world != null) {
-                FriendManager.tick(client);
-                WorldVisualRenderer.tickPlayer(client.player);
+            if (client.player.hurtTime > 0) COMBO_COUNT = 0;
 
-                if (CONFIG.autoSprint && client.options.keyForward.isPressed()
-                        && !client.player.isSneaking() && !client.player.horizontalCollision) {
-                    client.player.setSprinting(true);
-                }
-
-                long now = System.currentTimeMillis();
-                boolean lmb = client.options.keyAttack.isPressed();
-                boolean rmb = client.options.keyUse.isPressed();
-                if (lmb && !prevLmb) LMB_CLICKS.add(now);
-                if (rmb && !prevRmb) RMB_CLICKS.add(now);
-                prevLmb = lmb;
-                prevRmb = rmb;
-                LMB_CLICKS.removeIf(t -> now - t > 1000L);
-                RMB_CLICKS.removeIf(t -> now - t > 1000L);
-
-                if (client.player.hurtTime > 0 || now - LAST_TARGET_TIME > 5000L) {
-                    COMBO_COUNT = 0;
-                }
-
-                if (CONFIG.killEffect && LAST_TARGET != null && !LAST_TARGET.isAlive()
-                        && 1500L > now - LAST_TARGET_TIME) {
-                    spawnKillEffect(client.world, LAST_TARGET);
-                    LAST_TARGET = null;
-                }
-            }
+            FriendManager.tick(client);
+            WorldVisualRenderer.tickPlayer(client.player);
         });
 
         AttackEntityCallback.EVENT.register((player, world, hand, entity, hitResult) -> {
-            if (world.isClient && entity instanceof LivingEntity) {
-                LivingEntity target = (LivingEntity) entity;
-                if (LAST_TARGET == target && 3500L > System.currentTimeMillis() - LAST_TARGET_TIME) {
-                    COMBO_COUNT++;
-                } else {
-                    COMBO_COUNT = 1;
-                }
+            if (world.isClient && entity instanceof LivingEntity target) {
                 LAST_TARGET = target;
                 LAST_TARGET_TIME = System.currentTimeMillis();
-                LAST_REACH = Math.max(0.0, player.distanceTo(target) - 0.3);
+                COMBO_COUNT++;
+                LAST_REACH = player.getPos().distanceTo(target.getPos());
 
                 if (CONFIG.hitParticles) {
-                    spawnHitParticles(world, entity);
+                    var type = switch (CONFIG.hitParticleType % 4) {
+                        case 1 -> ParticleTypes.FLAME;
+                        case 2 -> ParticleTypes.END_ROD;
+                        case 3 -> ParticleTypes.TOTEM_OF_UNDYING;
+                        default -> ParticleTypes.HEART;
+                    };
+                    for (int i = 0; 10 > i; i++) {
+                        world.addParticle(type,
+                                target.getX() + (world.random.nextDouble() - 0.5) * 0.8,
+                                target.getY() + target.getHeight() * 0.6,
+                                target.getZ() + (world.random.nextDouble() - 0.5) * 0.8,
+                                0, 0.08, 0);
+                    }
+                }
+                if (CONFIG.killEffect && (target.getHealth() <= 1.0f || target.isDead())) {
+                    LightningEntity bolt = EntityType.LIGHTNING_BOLT.create(world, net.minecraft.entity.SpawnReason.EVENT);
+                    if (bolt != null) {
+                        bolt.refreshPositionAfterTeleport(target.getX(), target.getY(), target.getZ());
+                        world.addEntity(bolt);
+                    }
                 }
             }
             return ActionResult.PASS;
         });
 
-        WorldRenderEvents.AFTER_ENTITIES.register(WorldVisualRenderer::render);
+        WorldRenderEvents.AFTER_TRANSLUCENT.register(WorldVisualRenderer::render);
     }
 
-    public static int getLmbCps() {
-        return LMB_CLICKS.size();
-    }
-
-    public static int getRmbCps() {
-        return RMB_CLICKS.size();
-    }
-
-    private void spawnHitParticles(net.minecraft.world.World world, Entity target) {
-        for (int i = 0; 10 > i; i++) {
-            double ox = (world.random.nextDouble() - 0.5) * target.getWidth() * 1.4;
-            double oy = world.random.nextDouble() * target.getHeight();
-            double oz = (world.random.nextDouble() - 0.5) * target.getWidth() * 1.4;
-            switch (CONFIG.hitParticleType) {
-                case 1:
-                    world.addParticle(ParticleTypes.FLAME, target.getX() + ox, target.getY() + oy, target.getZ() + oz, 0, 0.04, 0);
-                    break;
-                case 2:
-                    world.addParticle(ParticleTypes.END_ROD, target.getX() + ox, target.getY() + oy, target.getZ() + oz, 0, 0.05, 0);
-                    break;
-                case 3:
-                    world.addParticle(ParticleTypes.TOTEM_OF_UNDYING, target.getX() + ox, target.getY() + oy, target.getZ() + oz, 0, 0.08, 0);
-                    break;
-                default:
-                    world.addParticle(ParticleTypes.HEART, target.getX() + ox, target.getY() + oy, target.getZ() + oz, 0, 0.05, 0);
-                    break;
-            }
-        }
-    }
-
-    private void spawnKillEffect(net.minecraft.world.World world, LivingEntity target) {
-        for (int i = 0; 25 > i; i++) {
-            double ox = (world.random.nextDouble() - 0.5) * 1.5;
-            double oy = world.random.nextDouble() * 2.0;
-            double oz = (world.random.nextDouble() - 0.5) * 1.5;
-            world.addParticle(ParticleTypes.PORTAL, target.getX() + ox, target.getY() + oy, target.getZ() + oz, ox * 0.2, 0.2, oz * 0.2);
-        }
-        if (world instanceof net.minecraft.client.world.ClientWorld) {
-            LightningEntity bolt = new LightningEntity(EntityType.LIGHTNING_BOLT, world);
-            bolt.updatePosition(target.getX(), target.getY(), target.getZ());
-            bolt.setCosmetic(true);
-            ((net.minecraft.client.world.ClientWorld) world).addEntity(bolt.getEntityId(), bolt);
-        }
-    }
+    public static int getLmbCps() { return LMB_CLICKS.size(); }
+    public static int getRmbCps() { return RMB_CLICKS.size(); }
 }
