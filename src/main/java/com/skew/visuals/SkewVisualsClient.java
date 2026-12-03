@@ -99,7 +99,7 @@ public class SkewVisualsClient implements ClientModInitializer {
                     LightningEntity bolt = EntityType.LIGHTNING_BOLT.create(world, SpawnReason.EVENT);
                     if (bolt != null) {
                         bolt.refreshPositionAfterTeleport(target.getX(), target.getY(), target.getZ());
-                        world.addEntity(bolt);
+                        ((net.minecraft.client.world.ClientWorld) world).addEntity(bolt);
                     }
                 }
             }
