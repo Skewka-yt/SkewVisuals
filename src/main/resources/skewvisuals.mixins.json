@@ -8,7 +8,6 @@
     "HeldItemRendererMixin",
     "InGameOverlayRendererMixin",
     "GameRendererMixin"
-    "WorldMixin"
   ],
   "injectors": {
     "defaultRequire": 1
