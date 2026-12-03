@@ -7,8 +7,7 @@
     "InGameHudMixin",
     "HeldItemRendererMixin",
     "InGameOverlayRendererMixin",
-    "GameRendererMixin",
-    "BackgroundRendererMixin",
+    "GameRendererMixin"
     "WorldMixin"
   ],
   "injectors": {
