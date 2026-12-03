@@ -18,7 +18,7 @@ public class WorldVisualRenderer {
             if (!wasOnGround && client.player.isOnGround()) {
                 for (int a = 0; 360 > a; a += 15) {
                     double rad = Math.toRadians(a);
-                    client.world.addParticle(ParticleTypes.END_ROD, false, false,
+                    client.particleManager.addParticle(ParticleTypes.END_ROD,
                             client.player.getX() + Math.cos(rad) * 0.6,
                             client.player.getY() + 0.05,
                             client.player.getZ() + Math.sin(rad) * 0.6,
@@ -29,7 +29,7 @@ public class WorldVisualRenderer {
         }
 
         if (SkewVisualsClient.CONFIG.playerTrail && client.player.getVelocity().horizontalLengthSquared() > 0.002) {
-            client.world.addParticle(ParticleTypes.WITCH, false, false,
+            client.particleManager.addParticle(ParticleTypes.WITCH,
                     client.player.getX(), client.player.getY() + 0.1, client.player.getZ(), 0, 0.01, 0);
         }
 
@@ -41,7 +41,7 @@ public class WorldVisualRenderer {
 
                 if (CosmeticManager.shouldRenderHat(name, isSelf)) {
                     double ang = (System.currentTimeMillis() % 2000L) / 2000.0 * Math.PI * 2.0;
-                    client.world.addParticle(ParticleTypes.ELECTRIC_SPARK, false, false,
+                    client.particleManager.addParticle(ParticleTypes.ELECTRIC_SPARK,
                             p.getX() + Math.cos(ang) * 0.35,
                             p.getY() + p.getHeight() + 0.25,
                             p.getZ() + Math.sin(ang) * 0.35,
@@ -49,7 +49,7 @@ public class WorldVisualRenderer {
                 }
                 if (isSelf && SkewVisualsClient.CONFIG.cyberHalo) {
                     double ang = (System.currentTimeMillis() % 1500L) / 1500.0 * Math.PI * 2.0;
-                    client.world.addParticle(ParticleTypes.END_ROD, false, false,
+                    client.particleManager.addParticle(ParticleTypes.END_ROD,
                             p.getX() + Math.cos(ang) * 0.38,
                             p.getY() + p.getHeight() + 0.32,
                             p.getZ() + Math.sin(ang) * 0.38,
@@ -57,7 +57,7 @@ public class WorldVisualRenderer {
                 }
                 if (isSelf && SkewVisualsClient.CONFIG.feetAura) {
                     double ang = (System.currentTimeMillis() % 1800L) / 1800.0 * Math.PI * 2.0;
-                    client.world.addParticle(ParticleTypes.DRAGON_BREATH, false, false,
+                    client.particleManager.addParticle(ParticleTypes.DRAGON_BREATH,
                             p.getX() + Math.cos(ang) * 0.6,
                             p.getY() + 0.08,
                             p.getZ() + Math.sin(ang) * 0.6,
@@ -69,8 +69,8 @@ public class WorldVisualRenderer {
                     double sideZ = Math.sin(yawRad) * 0.65;
                     double backX = Math.sin(yawRad) * 0.35;
                     double backZ = -Math.cos(yawRad) * 0.35;
-                    client.world.addParticle(ParticleTypes.END_ROD, false, false, p.getX() + sideX + backX, p.getY() + 1.25, p.getZ() + sideZ + backZ, 0, 0, 0);
-                    client.world.addParticle(ParticleTypes.END_ROD, false, false, p.getX() - sideX + backX, p.getY() + 1.25, p.getZ() - sideZ + backZ, 0, 0, 0);
+                    client.particleManager.addParticle(ParticleTypes.END_ROD, p.getX() + sideX + backX, p.getY() + 1.25, p.getZ() + sideZ + backZ, 0, 0, 0);
+                    client.particleManager.addParticle(ParticleTypes.END_ROD, p.getX() - sideX + backX, p.getY() + 1.25, p.getZ() - sideZ + backZ, 0, 0, 0);
                 }
             }
         }
