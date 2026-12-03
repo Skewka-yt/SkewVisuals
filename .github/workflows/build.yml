@@ -29,5 +29,5 @@ jobs:
       - name: Upload Built Mod
         uses: actions/upload-artifact@v4
         with:
-          name: skew-visuals-1.16.5
+          name: skew-visuals-1.21.11
           path: build/libs/*.jar
