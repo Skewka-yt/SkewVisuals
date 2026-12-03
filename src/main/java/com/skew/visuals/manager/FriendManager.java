@@ -15,7 +15,7 @@ public class FriendManager {
         if (client.getNetworkHandler() == null || client.player == null) return;
         Set<String> currentOnline = new HashSet<>();
         for (PlayerListEntry entry : client.getNetworkHandler().getPlayerList()) {
-            String name = entry.getProfile().getName();
+            String name = entry.getProfile().name();
             for (String friend : SkewVisualsClient.CONFIG.friends) {
                 if (friend.equalsIgnoreCase(name)) {
                     currentOnline.add(friend.toLowerCase());
