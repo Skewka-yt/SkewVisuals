@@ -7,13 +7,13 @@ import com.skew.visuals.render.WorldVisualRenderer;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
-import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents;
 import net.fabricmc.fabric.api.event.player.AttackEntityCallback;
 import net.minecraft.client.option.KeyBinding;
 import net.minecraft.client.util.InputUtil;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.LightningEntity;
 import net.minecraft.entity.LivingEntity;
+import net.minecraft.entity.SpawnReason;
 import net.minecraft.particle.ParticleTypes;
 import net.minecraft.util.ActionResult;
 import org.lwjgl.glfw.GLFW;
@@ -70,11 +70,11 @@ public class SkewVisualsClient implements ClientModInitializer {
             if (client.player.hurtTime > 0) COMBO_COUNT = 0;
 
             FriendManager.tick(client);
-            WorldVisualRenderer.tickPlayer(client.player);
+            WorldVisualRenderer.tickPlayer(client);
         });
 
         AttackEntityCallback.EVENT.register((player, world, hand, entity, hitResult) -> {
-            if (world.isClient && entity instanceof LivingEntity target) {
+            if (world.isClient() && entity instanceof LivingEntity target) {
                 LAST_TARGET = target;
                 LAST_TARGET_TIME = System.currentTimeMillis();
                 COMBO_COUNT++;
@@ -96,7 +96,7 @@ public class SkewVisualsClient implements ClientModInitializer {
                     }
                 }
                 if (CONFIG.killEffect && (target.getHealth() <= 1.0f || target.isDead())) {
-                    LightningEntity bolt = EntityType.LIGHTNING_BOLT.create(world, net.minecraft.entity.SpawnReason.EVENT);
+                    LightningEntity bolt = EntityType.LIGHTNING_BOLT.create(world, SpawnReason.EVENT);
                     if (bolt != null) {
                         bolt.refreshPositionAfterTeleport(target.getX(), target.getY(), target.getZ());
                         world.addEntity(bolt);
@@ -105,8 +105,6 @@ public class SkewVisualsClient implements ClientModInitializer {
             }
             return ActionResult.PASS;
         });
-
-        WorldRenderEvents.AFTER_TRANSLUCENT.register(WorldVisualRenderer::render);
     }
 
     public static int getLmbCps() { return LMB_CLICKS.size(); }
