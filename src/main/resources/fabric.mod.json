@@ -3,27 +3,17 @@
   "id": "skewvisuals",
   "version": "${version}",
   "name": "Skew Visuals",
-  "description": "Free aesthetic & PvP visual mod by SKEW_YT.",
-  "authors": [
-    "SKEW_YT"
-  ],
-  "contact": {
-    "homepage": "https://modrinth.com"
-  },
-  "license": "MIT",
+  "description": "Ultimate Cyberpunk Visuals & PvP Client by SKEW_YT",
+  "authors": ["SKEW_YT", "Km1t1ion_YT", "syxar1k"],
   "environment": "client",
   "entrypoints": {
-    "client": [
-      "com.skew.visuals.SkewVisualsClient"
-    ]
+    "client": ["com.skew.visuals.SkewVisualsClient"]
   },
-  "mixins": [
-    "skewvisuals.mixins.json"
-  ],
+  "mixins": ["skewvisuals.mixins.json"],
   "depends": {
-    "fabricloader": ">=0.14.0",
-    "fabric": "*",
-    "minecraft": "1.16.5",
-    "java": ">=8"
+    "fabricloader": ">=0.18.0",
+    "minecraft": "~1.21.11",
+    "java": ">=21",
+    "fabric-api": "*"
   }
 }
