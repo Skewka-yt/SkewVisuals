@@ -41,10 +41,10 @@ public class SkewVisualsClient implements ClientModInitializer {
         CONFIG = VisualConfig.load();
 
         MENU_KEY = KeyBindingHelper.registerKeyBinding(new KeyBinding(
-                "key.skewvisuals.menu", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_RIGHT_SHIFT, "category.skewvisuals"
+                "key.skewvisuals.menu", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_RIGHT_SHIFT, KeyBinding.Category.MISC
         ));
         ZOOM_KEY = KeyBindingHelper.registerKeyBinding(new KeyBinding(
-                "key.skewvisuals.zoom", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_C, "category.skewvisuals"
+                "key.skewvisuals.zoom", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_C, KeyBinding.Category.MISC
         ));
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
@@ -78,7 +78,7 @@ public class SkewVisualsClient implements ClientModInitializer {
                 LAST_TARGET = target;
                 LAST_TARGET_TIME = System.currentTimeMillis();
                 COMBO_COUNT++;
-                LAST_REACH = player.getPos().distanceTo(target.getPos());
+                LAST_REACH = player.getEntityPos().distanceTo(target.getEntityPos());
 
                 if (CONFIG.hitParticles) {
                     var type = switch (CONFIG.hitParticleType % 4) {
