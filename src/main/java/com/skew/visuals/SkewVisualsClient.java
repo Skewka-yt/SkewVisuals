@@ -8,8 +8,10 @@ import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
 import net.fabricmc.fabric.api.event.player.AttackEntityCallback;
+import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.option.KeyBinding;
 import net.minecraft.client.util.InputUtil;
+import net.minecraft.client.world.ClientWorld;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.LightningEntity;
 import net.minecraft.entity.LivingEntity;
@@ -41,10 +43,10 @@ public class SkewVisualsClient implements ClientModInitializer {
         CONFIG = VisualConfig.load();
 
         MENU_KEY = KeyBindingHelper.registerKeyBinding(new KeyBinding(
-                "key.skewvisuals.menu", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_RIGHT_SHIFT, KeyBinding.Category.MISC
+                "key.skewvisuals.menu", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_RIGHT_SHIFT, "category.skewvisuals"
         ));
         ZOOM_KEY = KeyBindingHelper.registerKeyBinding(new KeyBinding(
-                "key.skewvisuals.zoom", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_C, KeyBinding.Category.MISC
+                "key.skewvisuals.zoom", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_C, "category.skewvisuals"
         ));
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
@@ -74,11 +76,11 @@ public class SkewVisualsClient implements ClientModInitializer {
         });
 
         AttackEntityCallback.EVENT.register((player, world, hand, entity, hitResult) -> {
-            if (world.isClient() && entity instanceof LivingEntity target) {
+            if (world.isClient && entity instanceof LivingEntity target) {
                 LAST_TARGET = target;
                 LAST_TARGET_TIME = System.currentTimeMillis();
                 COMBO_COUNT++;
-                LAST_REACH = player.getEntityPos().distanceTo(target.getEntityPos());
+                LAST_REACH = player.getPos().distanceTo(target.getPos());
 
                 if (CONFIG.hitParticles) {
                     var type = switch (CONFIG.hitParticleType % 4) {
@@ -88,7 +90,7 @@ public class SkewVisualsClient implements ClientModInitializer {
                         default -> ParticleTypes.HEART;
                     };
                     for (int i = 0; 10 > i; i++) {
-                       net.minecraft.client.MinecraftClient.getInstance().particleManager.addParticle(type,
+                        MinecraftClient.getInstance().particleManager.addParticle(type,
                                 target.getX() + (world.random.nextDouble() - 0.5) * 0.8,
                                 target.getY() + target.getHeight() * 0.6,
                                 target.getZ() + (world.random.nextDouble() - 0.5) * 0.8,
@@ -99,7 +101,7 @@ public class SkewVisualsClient implements ClientModInitializer {
                     LightningEntity bolt = EntityType.LIGHTNING_BOLT.create(world, SpawnReason.EVENT);
                     if (bolt != null) {
                         bolt.refreshPositionAfterTeleport(target.getX(), target.getY(), target.getZ());
-                        ((net.minecraft.client.world.ClientWorld) world).addEntity(bolt);
+                        ((ClientWorld) world).addEntity(bolt);
                     }
                 }
             }
