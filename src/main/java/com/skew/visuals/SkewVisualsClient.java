@@ -98,7 +98,7 @@ public class SkewVisualsClient implements ClientModInitializer {
                     }
                 }
                 if (CONFIG.killEffect && (target.getHealth() <= 1.0f || target.isDead())) {
-                    LightningEntity bolt = EntityType.LIGHTNING_BOLT.create(world, SpawnReason.EVENT);
+                    LightningEntity bolt = EntityType.LIGHTNING_BOLT.create(world);
                     if (bolt != null) {
                         bolt.refreshPositionAfterTeleport(target.getX(), target.getY(), target.getZ());
                         ((ClientWorld) world).addEntity(bolt);
