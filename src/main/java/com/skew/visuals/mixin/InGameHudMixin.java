@@ -38,12 +38,11 @@ public class InGameHudMixin {
                 ? Color.HSBtoRGB((System.currentTimeMillis() % 3000L) / 3000.0f, 0.85f, 1.0f)
                 : SkewVisualsClient.CONFIG.crosshairColor;
 
-        var matrices = context.getMatrices();
-        matrices.pushMatrix();
-        matrices.translate((float) cx, (float) cy);
+       var matrices = context.getMatrices();
+        matrices.push();
+        matrices.translate(cx, cy, 0);
         float s = SkewVisualsClient.CONFIG.crosshairScale;
-        matrices.scale(s, s);
-
+        matrices.scale(s, s, 1.0f);
         int style = SkewVisualsClient.CONFIG.crosshairStyle % 8;
         if (style == 0) {
             context.fill(-1, -1, 1, 1, col);
@@ -103,7 +102,7 @@ public class InGameHudMixin {
                 }
             }
         }
-        matrices.popMatrix();
+        matrices.pop();
     }
     @Inject(method = "render", at = @At("TAIL"))
     private void onRenderHud(DrawContext context, RenderTickCounter tickCounter, CallbackInfo ci) {
