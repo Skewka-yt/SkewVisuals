@@ -222,9 +222,3 @@ public class ClickGuiScreen extends Screen {
 
     @Override
     public boolean shouldPause() { return false; }
-}
-    @Override
-    public void render(MatrixStack matrices, int mouseX, int mouseY, float delta) {
-        this.renderBackground(matrices);
-        int w = 440, h = 255;
-        int x = (this.width - w) /
