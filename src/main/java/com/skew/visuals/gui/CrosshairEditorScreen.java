@@ -2,7 +2,6 @@ package com.skew.visuals.gui;
 
 import com.skew.visuals.SkewVisualsClient;
 import com.skew.visuals.config.VisualConfig;
-import net.minecraft.client.gui.Click;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.widget.ButtonWidget;
@@ -89,15 +88,15 @@ public class CrosshairEditorScreen extends Screen {
     }
 
     @Override
-    public boolean mouseClicked(Click click, boolean doubled) {
-        handleGridClick(click.x(), click.y(), click.button());
-        return super.mouseClicked(click, doubled);
+    public boolean mouseClicked(double mouseX, double mouseY, int button) {
+        handleGridClick(mouseX, mouseY, button);
+        return super.mouseClicked(mouseX, mouseY, button);
     }
 
     @Override
-    public boolean mouseDragged(Click click, double offsetX, double offsetY) {
-        handleGridClick(click.x(), click.y(), click.button());
-        return super.mouseDragged(click, offsetX, offsetY);
+    public boolean mouseDragged(double mouseX, double mouseY, int button, double deltaX, double deltaY) {
+        handleGridClick(mouseX, mouseY, button);
+        return super.mouseDragged(mouseX, mouseY, button, deltaX, deltaY);
     }
 
     private void handleGridClick(double mouseX, double mouseY, int button) {
