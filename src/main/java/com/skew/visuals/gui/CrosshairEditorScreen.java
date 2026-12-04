@@ -2,7 +2,7 @@ package com.skew.visuals.gui;
 
 import com.skew.visuals.SkewVisualsClient;
 import com.skew.visuals.config.VisualConfig;
-import net.minecraft.client.gui.GuiGraphicsExtrator;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.MouseButtonEvent;
@@ -50,7 +50,7 @@ public class CrosshairEditorScreen extends Screen {
     }
 
     @Override
-    public void render(GuiGraphicsExtrator g, int mouseX, int mouseY, float delta) {
+    public void render(GuiGraphicsExtractor g, int mouseX, int mouseY, float delta) {
         this.renderBackground(g, mouseX, mouseY, delta);
         int cx = this.width / 2;
         int cy = this.height / 2 - 15;
