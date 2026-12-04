@@ -14,22 +14,22 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 @Mixin(GameRenderer.class)
 public class GameRendererMixin {
 
-    @Inject(method = "tiltViewWhenHurt", at = @At("HEAD"), cancellable = true)
-    private void onHurtCam(MatrixStack matrices, float tickProgress, CallbackInfo ci) {
+    @Inject(method = "bobViewWhenHurt", at = @At("HEAD"), cancellable = true)
+    private void onHurtCam(MatrixStack matrices, float tickDelta, CallbackInfo ci) {
         if (SkewVisualsClient.CONFIG.noHurtCam) {
             ci.cancel();
         }
     }
 
     @Inject(method = "getFov", at = @At("RETURN"), cancellable = true)
-    private void onGetFov(Camera camera, float tickProgress, boolean changingFov, CallbackInfoReturnable<Float> cir) {
+    private void onGetFov(Camera camera, float tickDelta, boolean changingFov, CallbackInfoReturnable<Double> cir) {
         if (SkewVisualsClient.ZOOM_KEY != null && SkewVisualsClient.ZOOM_KEY.isPressed()) {
-            cir.setReturnValue(cir.getReturnValue() * 0.25f);
+            cir.setReturnValue(cir.getReturnValue() * 0.25);
         }
     }
 
     @Inject(method = "getBasicProjectionMatrix", at = @At("RETURN"), cancellable = true)
-    private void onProjection(float fovDegrees, CallbackInfoReturnable<Matrix4f> cir) {
+    private void onProjection(double fov, CallbackInfoReturnable<Matrix4f> cir) {
         int mode = SkewVisualsClient.CONFIG.aspectRatioMode;
         if (mode == 0) return;
         float ratio = (mode == 1) ? 1.333f : (mode == 2 ? 1.6f : 1.25f);
