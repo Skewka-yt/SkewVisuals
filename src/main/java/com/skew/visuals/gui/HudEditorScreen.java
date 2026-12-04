@@ -30,7 +30,7 @@ public class HudEditorScreen extends Screen {
     public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float delta) {
         this.extractBackground(g, mouseX, mouseY, delta);
         boolean ru = SkewVisualsClient.CONFIG.russian;
-        g.drawCenteredString(this.font, ru ? "§bПеретаскивайте элементы мышкой" : "§bDrag HUD elements with mouse", this.width / 2, 10, 0xFFFFFF);
+        g.centeredText(this.font, ru ? "§bПеретаскивайте элементы мышкой" : "§bDrag HUD elements with mouse", this.width / 2, 10, 0xFFFFFF);
 
         drawBox(g, SkewVisualsClient.CONFIG.watermarkX, SkewVisualsClient.CONFIG.watermarkY, 120, 16, "Watermark");
         drawBox(g, SkewVisualsClient.CONFIG.keystrokesX, SkewVisualsClient.CONFIG.keystrokesY, 64, 62, "Keystrokes");
@@ -42,7 +42,7 @@ public class HudEditorScreen extends Screen {
 
     private void drawBox(GuiGraphicsExtractor g, int x, int y, int w, int h, String name) {
         g.fill(x, y, x + w, y + h, 0x998A2BE2);
-        g.drawString(this.font, name, x + 4, y + 4, 0xFFFFFF);
+        g.text(this.font, name, x + 4, y + 4, 0xFFFFFF);
     }
 
     @Override
