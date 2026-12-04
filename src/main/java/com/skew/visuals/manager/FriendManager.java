@@ -20,7 +20,7 @@ public class FriendManager {
                 if (friend.equalsIgnoreCase(name)) {
                     currentOnline.add(friend.toLowerCase());
                     if (!ONLINE_FRIENDS.contains(friend.toLowerCase())) {
-                        client.player.displayClientMessage(Component.literal("§b[Skew Visuals] §aДруг " + name + " зашёл на сервер!"), false);
+                        client.player.sendSystemMessage(Component.literal("§b[Skew Visuals] §aДруг " + name + " зашёл на сервер!"), false);
                     }
                 }
             }
