@@ -1,5 +1,6 @@
 package com.skew.visuals;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import com.skew.visuals.config.VisualConfig;
 import com.skew.visuals.gui.ClickGuiScreen;
 import com.skew.visuals.manager.FriendManager;
@@ -7,26 +8,29 @@ import com.skew.visuals.render.WorldVisualRenderer;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
+import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
 import net.fabricmc.fabric.api.event.player.AttackEntityCallback;
-import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.option.KeyBinding;
-import net.minecraft.client.util.InputUtil;
-import net.minecraft.client.world.ClientWorld;
-import net.minecraft.entity.EntityType;
-import net.minecraft.entity.LightningEntity;
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.SpawnReason;
-import net.minecraft.particle.ParticleTypes;
-import net.minecraft.util.ActionResult;
+import net.minecraft.client.KeyMapping;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import org.lwjgl.glfw.GLFW;
 
+import java.awt.Color;
 import java.util.ArrayDeque;
 import java.util.Deque;
+import java.util.List;
 
 public class SkewVisualsClient implements ClientModInitializer {
     public static VisualConfig CONFIG;
-    public static KeyBinding MENU_KEY;
-    public static KeyBinding ZOOM_KEY;
+    public static KeyMapping MENU_KEY;
+    public static KeyMapping ZOOM_KEY;
 
     public static LivingEntity LAST_TARGET = null;
     public static long LAST_TARGET_TIME = 0L;
@@ -42,22 +46,22 @@ public class SkewVisualsClient implements ClientModInitializer {
     public void onInitializeClient() {
         CONFIG = VisualConfig.load();
 
-        MENU_KEY = KeyBindingHelper.registerKeyBinding(new KeyBinding(
-                "key.skewvisuals.menu", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_RIGHT_SHIFT, "category.skewvisuals"
+        MENU_KEY = KeyBindingHelper.registerKeyBinding(new KeyMapping(
+                "key.skewvisuals.menu", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_RIGHT_SHIFT, KeyMapping.Category.MISC
         ));
-        ZOOM_KEY = KeyBindingHelper.registerKeyBinding(new KeyBinding(
-                "key.skewvisuals.zoom", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_C, "category.skewvisuals"
+        ZOOM_KEY = KeyBindingHelper.registerKeyBinding(new KeyMapping(
+                "key.skewvisuals.zoom", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_C, KeyMapping.Category.MISC
         ));
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
-            while (MENU_KEY.wasPressed()) {
+            while (MENU_KEY.consumeClick()) {
                 client.setScreen(new ClickGuiScreen());
             }
-            if (client.player == null || client.world == null) return;
+            if (client.player == null || client.level == null) return;
 
             long now = System.currentTimeMillis();
-            boolean lmb = client.options.attackKey.isPressed();
-            boolean rmb = client.options.useKey.isPressed();
+            boolean lmb = client.options.keyAttack.isDown();
+            boolean rmb = client.options.keyUse.isDown();
             if (lmb && !prevLmb) LMB_CLICKS.addLast(now);
             if (rmb && !prevRmb) RMB_CLICKS.addLast(now);
             prevLmb = lmb;
@@ -65,7 +69,7 @@ public class SkewVisualsClient implements ClientModInitializer {
             while (!LMB_CLICKS.isEmpty() && now - LMB_CLICKS.peekFirst() > 1000L) LMB_CLICKS.removeFirst();
             while (!RMB_CLICKS.isEmpty() && now - RMB_CLICKS.peekFirst() > 1000L) RMB_CLICKS.removeFirst();
 
-            if (CONFIG.autoSprint && client.options.forwardKey.isPressed() && !client.player.isSneaking() && !client.player.horizontalCollision) {
+            if (CONFIG.autoSprint && client.options.keyUp.isDown() && !client.player.isShiftKeyDown() && !client.player.horizontalCollision) {
                 client.player.setSprinting(true);
             }
 
@@ -75,12 +79,12 @@ public class SkewVisualsClient implements ClientModInitializer {
             WorldVisualRenderer.tickPlayer(client);
         });
 
-        AttackEntityCallback.EVENT.register((player, world, hand, entity, hitResult) -> {
-            if (world.isClient && entity instanceof LivingEntity target) {
+        AttackEntityCallback.EVENT.register((player, level, hand, entity, hitResult) -> {
+            if (level.isClientSide() && entity instanceof LivingEntity target) {
                 LAST_TARGET = target;
                 LAST_TARGET_TIME = System.currentTimeMillis();
                 COMBO_COUNT++;
-                LAST_REACH = player.getPos().distanceTo(target.getPos());
+                LAST_REACH = player.position().distanceTo(target.position());
 
                 if (CONFIG.hitParticles) {
                     var type = switch (CONFIG.hitParticleType % 4) {
@@ -90,25 +94,61 @@ public class SkewVisualsClient implements ClientModInitializer {
                         default -> ParticleTypes.HEART;
                     };
                     for (int i = 0; 10 > i; i++) {
-                        MinecraftClient.getInstance().particleManager.addParticle(type,
-                                target.getX() + (world.random.nextDouble() - 0.5) * 0.8,
-                                target.getY() + target.getHeight() * 0.6,
-                                target.getZ() + (world.random.nextDouble() - 0.5) * 0.8,
+                        Minecraft.getInstance().particleEngine.createParticle(type,
+                                target.getX() + (level.random.nextDouble() - 0.5) * 0.8,
+                                target.getY() + target.getBbHeight() * 0.6,
+                                target.getZ() + (level.random.nextDouble() - 0.5) * 0.8,
                                 0, 0.08, 0);
                     }
                 }
-                if (CONFIG.killEffect && (target.getHealth() <= 1.0f || target.isDead())) {
-                    LightningEntity bolt = EntityType.LIGHTNING_BOLT.create(world);
-                    if (bolt != null) {
-                        bolt.refreshPositionAfterTeleport(target.getX(), target.getY(), target.getZ());
-                        ((ClientWorld) world).addEntity(bolt.getId(), bolt);
-                    }
-                }
             }
-            return ActionResult.PASS;
+            return InteractionResult.PASS;
         });
+
+        HudRenderCallback.EVENT.register((g, tickCounter) -> renderHud(g));
     }
 
-    public static int getLmbCps() { return LMB_CLICKS.size(); }
-    public static int getRmbCps() { return RMB_CLICKS.size(); }
-}
+    private static void renderHud(GuiGraphics g) {
+        Minecraft client = Minecraft.getInstance();
+        if (client.player == null || client.getDebugOverlay().showDebugScreen()) return;
+        int sw = client.getWindow().getGuiScaledWidth();
+        int sh = client.getWindow().getGuiScaledHeight();
+        long now = System.currentTimeMillis();
+
+        if (CONFIG.customCrosshair) {
+            int cx = sw / 2, cy = sh / 2;
+            int col = CONFIG.crosshairRgb ? Color.HSBtoRGB((now % 3000L) / 3000.0f, 0.85f, 1.0f) : CONFIG.crosshairColor;
+            int style = CONFIG.crosshairStyle % 8;
+            if (style == 0) g.fill(cx - 1, cy - 1, cx + 1, cy + 1, col);
+            else if (style == 1) {
+                g.fill(cx - 4, cy, cx - 1, cy + 1, col); g.fill(cx + 2, cy, cx + 5, cy + 1, col);
+                g.fill(cx, cy - 4, cx + 1, cy - 1, col); g.fill(cx, cy + 2, cx + 1, cy + 5, col);
+            } else {
+                List<Integer> grid = CONFIG.customGrid;
+                if (style == 7 && grid != null && grid.size() == 121) {
+                    for (int r = 0; 11 > r; r++) for (int c = 0; 11 > c; c++) {
+                        int px = grid.get(r * 11 + c);
+                        if (px != 0) g.fill(cx + c - 5, cy + r - 5, cx + c - 4, cy + r - 4, CONFIG.crosshairRgb ? col : px);
+                    }
+                } else {
+                    g.fill(cx - 3, cy - 3, cx + 4, cy + 4, col);
+                }
+            }
+        }
+
+        if (CONFIG.watermark) {
+            int wx = CONFIG.watermarkX, wy = CONFIG.watermarkY;
+            String text = "§b§lSKEW VISUALS §7| §f" + client.getFps() + " FPS";
+            int w = client.font.width(text) + 12;
+            g.fill(wx, wy, wx + w, wy + 16, 0xCC0E0E16);
+            g.fill(wx, wy, wx + 2, wy + 16, 0xFF8A2BE2);
+            g.drawString(client.font, text, wx + 6, wy + 4, 0xFFFFFF);
+        }
+
+        if (CONFIG.coordsHud) {
+            BlockPos pos = client.player.blockPosition();
+            String coords = String.format("§bXYZ: §f%d %d %d", pos.getX(), pos.getY(), pos.getZ());
+            g.drawString(client.font, coords, 6, 25, 0xFFFFFF);
+        }
+
+        if (CONFIG.keystrokes) {
