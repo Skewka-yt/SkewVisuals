@@ -50,8 +50,8 @@ public class CrosshairEditorScreen extends Screen {
     }
 
     @Override
-    public void render(GuiGraphicsExtractor g, int mouseX, int mouseY, float delta) {
-        this.renderBackground(g, mouseX, mouseY, delta);
+    public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float delta) {
+        this.extractBackground(g, mouseX, mouseY, delta);
         int cx = this.width / 2;
         int cy = this.height / 2 - 15;
         int cell = 12;
@@ -76,7 +76,7 @@ public class CrosshairEditorScreen extends Screen {
             }
         }
 
-        super.render(g, mouseX, mouseY, delta);
+        super.extractRenderState(g, mouseX, mouseY, delta);
 
         int py = this.height / 2 + 72;
         for (int i = 0; palette.length > i; i++) {
