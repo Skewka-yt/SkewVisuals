@@ -2,7 +2,6 @@ package com.skew.visuals.gui;
 
 import com.skew.visuals.SkewVisualsClient;
 import com.skew.visuals.config.VisualConfig;
-import net.minecraft.client.gui.DrawableHelper;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.util.math.MatrixStack;
@@ -58,9 +57,9 @@ public class CrosshairEditorScreen extends Screen {
         int startX = cx - (11 * cell) / 2;
         int startY = cy - (11 * cell) / 2;
 
-        DrawableHelper.fill(matrices, startX - 8, startY - 24, startX + 11 * cell + 8, startY + 11 * cell + 8, 0xE610101A);
+        fill(matrices, startX - 8, startY - 24, startX + 11 * cell + 8, startY + 11 * cell + 8, 0xE610101A);
         boolean ru = SkewVisualsClient.CONFIG.russian;
-        DrawableHelper.drawCenteredTextWithShadow(matrices, this.textRenderer, ru ? "§dРедактор прицела (ЛКМ - рисовать, ПКМ - стереть)" : "§dPixel Crosshair Editor (LMB - Draw, RMB - Erase)", cx, startY - 16, 0xFFFFFF);
+        drawCenteredTextWithShadow(matrices, this.textRenderer, ru ? "§dРедактор прицела (ЛКМ - рисовать, ПКМ - стереть)" : "§dPixel Crosshair Editor (LMB - Draw, RMB - Erase)", cx, startY - 16, 0xFFFFFF);
 
         for (int row = 0; 11 > row; row++) {
             for (int col = 0; 11 > col; col++) {
@@ -68,10 +67,10 @@ public class CrosshairEditorScreen extends Screen {
                 int y = startY + row * cell;
                 int idx = row * 11 + col;
                 int bg = (row == 5 && col == 5) ? 0xFF3A3A55 : 0xFF1A1A28;
-                DrawableHelper.fill(matrices, x, y, x + cell - 1, y + cell - 1, bg);
+                fill(matrices, x, y, x + cell - 1, y + cell - 1, bg);
                 int px = SkewVisualsClient.CONFIG.customGrid.get(idx);
                 if (px != 0) {
-                    DrawableHelper.fill(matrices, x + 1, y + 1, x + cell - 2, y + cell - 2, px);
+                    fill(matrices, x + 1, y + 1, x + cell - 2, y + cell - 2, px);
                 }
             }
         }
@@ -82,9 +81,9 @@ public class CrosshairEditorScreen extends Screen {
         for (int i = 0; palette.length > i; i++) {
             int px = cx - 110 + i * 28;
             if (palette[i] == selectedColor) {
-                DrawableHelper.fill(matrices, px - 1, py - 1, px + 25, py + 19, 0xFFFFFFFF);
+                fill(matrices, px - 1, py - 1, px + 25, py + 19, 0xFFFFFFFF);
             }
-            DrawableHelper.fill(matrices, px + 3, py + 3, px + 21, py + 15, palette[i]);
+            fill(matrices, px + 3, py + 3, px + 21, py + 15, palette[i]);
         }
     }
 
