@@ -12,7 +12,7 @@ import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
 import net.fabricmc.fabric.api.event.player.AttackEntityCallback;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.world.InteractionResult;
@@ -108,7 +108,7 @@ public class SkewVisualsClient implements ClientModInitializer {
         HudRenderCallback.EVENT.register((g, tickCounter) -> renderHud(g));
     }
 
-    private static void renderHud(GuiGraphics g) {
+    private static void renderHud(GuiGraphicsExtractor g) {
         Minecraft client = Minecraft.getInstance();
         if (client.player == null || client.getDebugOverlay().showDebugScreen()) return;
         int sw = client.getWindow().getGuiScaledWidth();
@@ -186,7 +186,7 @@ public class SkewVisualsClient implements ClientModInitializer {
         }
     }
 
-    private static void drawKey(GuiGraphics g, Minecraft client, int x, int y, int w, int h, String label, boolean pressed) {
+    private static void drawKey(GuiGraphicsExtractor g, Minecraft client, int x, int y, int w, int h, String label, boolean pressed) {
         g.fill(x, y, x + w, y + h, pressed ? 0xCC8A2BE2 : 0xAA0E0E16);
         int tw = client.font.width(label);
         g.drawString(client.font, label, x + (w - tw) / 2, y + (h - 8) / 2, 0xFFFFFF);
