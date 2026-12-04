@@ -1,10 +1,11 @@
 package com.skew.visuals.gui;
 
 import com.skew.visuals.SkewVisualsClient;
-import net.minecraft.client.gui.screen.Screen;
-import net.minecraft.client.gui.widget.ButtonWidget;
-import net.minecraft.client.util.math.MatrixStack;
-import net.minecraft.text.Text;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.input.MouseButtonEvent;
+import net.minecraft.network.chat.Component;
 
 public class HudEditorScreen extends Screen {
     private final Screen parent;
@@ -12,41 +13,42 @@ public class HudEditorScreen extends Screen {
     private int offX, offY;
 
     public HudEditorScreen(Screen parent) {
-        super(Text.literal("HUD Editor"));
+        super(Component.literal("HUD Editor"));
         this.parent = parent;
     }
 
     @Override
     protected void init() {
         boolean ru = SkewVisualsClient.CONFIG.russian;
-        addDrawableChild(ButtonWidget.builder(Text.literal(ru ? "Сохранить и выйти" : "Save & Exit"), b -> {
+        addRenderableWidget(Button.builder(Component.literal(ru ? "Сохранить и выйти" : "Save & Exit"), b -> {
             SkewVisualsClient.CONFIG.save();
-            if (this.client != null) this.client.setScreen(parent);
-        }).dimensions(this.width / 2 - 55, this.height - 30, 110, 20).build());
+            if (this.minecraft != null) this.minecraft.setScreen(parent);
+        }).bounds(this.width / 2 - 55, this.height - 30, 110, 20).build());
     }
 
     @Override
-    public void render(MatrixStack matrices, int mouseX, int mouseY, float delta) {
-        this.renderBackground(matrices);
+    public void render(GuiGraphics g, int mouseX, int mouseY, float delta) {
+        this.renderBackground(g, mouseX, mouseY, delta);
         boolean ru = SkewVisualsClient.CONFIG.russian;
-        drawCenteredTextWithShadow(matrices, this.textRenderer, ru ? "§bПеретаскивайте элементы мышкой" : "§bDrag HUD elements with mouse", this.width / 2, 10, 0xFFFFFF);
+        g.drawCenteredString(this.font, ru ? "§bПеретаскивайте элементы мышкой" : "§bDrag HUD elements with mouse", this.width / 2, 10, 0xFFFFFF);
 
-        drawBox(matrices, SkewVisualsClient.CONFIG.watermarkX, SkewVisualsClient.CONFIG.watermarkY, 120, 16, "Watermark");
-        drawBox(matrices, SkewVisualsClient.CONFIG.keystrokesX, SkewVisualsClient.CONFIG.keystrokesY, 64, 62, "Keystrokes");
-        drawBox(matrices, SkewVisualsClient.CONFIG.armorX, SkewVisualsClient.CONFIG.armorY, 80, 24, "Armor HUD");
-        drawBox(matrices, SkewVisualsClient.CONFIG.potionX, SkewVisualsClient.CONFIG.potionY, 90, 30, "Potion HUD");
+        drawBox(g, SkewVisualsClient.CONFIG.watermarkX, SkewVisualsClient.CONFIG.watermarkY, 120, 16, "Watermark");
+        drawBox(g, SkewVisualsClient.CONFIG.keystrokesX, SkewVisualsClient.CONFIG.keystrokesY, 64, 62, "Keystrokes");
+        drawBox(g, SkewVisualsClient.CONFIG.armorX, SkewVisualsClient.CONFIG.armorY, 80, 24, "Armor HUD");
+        drawBox(g, SkewVisualsClient.CONFIG.potionX, SkewVisualsClient.CONFIG.potionY, 90, 30, "Potion HUD");
 
-        super.render(matrices, mouseX, mouseY, delta);
+        super.render(g, mouseX, mouseY, delta);
     }
 
-    private void drawBox(MatrixStack matrices, int x, int y, int w, int h, String name) {
-        fill(matrices, x, y, x + w, y + h, 0x998A2BE2);
-        drawTextWithShadow(matrices, this.textRenderer, name, x + 4, y + 4, 0xFFFFFF);
+    private void drawBox(GuiGraphics g, int x, int y, int w, int h, String name) {
+        g.fill(x, y, x + w, y + h, 0x998A2BE2);
+        g.drawString(this.font, name, x + 4, y + 4, 0xFFFFFF);
     }
 
     @Override
-    public boolean mouseClicked(double mx, double my, int button) {
-        if (button == 0) {
+    public boolean mouseClicked(MouseButtonEvent event, boolean doubled) {
+        double mx = event.x(), my = event.y();
+        if (event.button() == 0) {
             if (hit(mx, my, SkewVisualsClient.CONFIG.watermarkX, SkewVisualsClient.CONFIG.watermarkY, 120, 16)) {
                 dragging = 0; offX = (int) mx - SkewVisualsClient.CONFIG.watermarkX; offY = (int) my - SkewVisualsClient.CONFIG.watermarkY;
             } else if (hit(mx, my, SkewVisualsClient.CONFIG.keystrokesX, SkewVisualsClient.CONFIG.keystrokesY, 64, 62)) {
@@ -57,22 +59,23 @@ public class HudEditorScreen extends Screen {
                 dragging = 3; offX = (int) mx - SkewVisualsClient.CONFIG.potionX; offY = (int) my - SkewVisualsClient.CONFIG.potionY;
             }
         }
-        return super.mouseClicked(mx, my, button);
+        return super.mouseClicked(event, doubled);
     }
 
     @Override
-    public boolean mouseDragged(double mx, double my, int button, double dx, double dy) {
+    public boolean mouseDragged(MouseButtonEvent event, double dx, double dy) {
+        double mx = event.x(), my = event.y();
         if (dragging == 0) { SkewVisualsClient.CONFIG.watermarkX = (int) mx - offX; SkewVisualsClient.CONFIG.watermarkY = (int) my - offY; }
         else if (dragging == 1) { SkewVisualsClient.CONFIG.keystrokesX = (int) mx - offX; SkewVisualsClient.CONFIG.keystrokesY = (int) my - offY; }
         else if (dragging == 2) { SkewVisualsClient.CONFIG.armorX = (int) mx - offX; SkewVisualsClient.CONFIG.armorY = (int) my - offY; }
         else if (dragging == 3) { SkewVisualsClient.CONFIG.potionX = (int) mx - offX; SkewVisualsClient.CONFIG.potionY = (int) my - offY; }
-        return super.mouseDragged(mx, my, button, dx, dy);
+        return super.mouseDragged(event, dx, dy);
     }
 
     @Override
-    public boolean mouseReleased(double mx, double my, int button) {
+    public boolean mouseReleased(MouseButtonEvent event) {
         dragging = -1;
-        return super.mouseReleased(mx, my, button);
+        return super.mouseReleased(event);
     }
 
     private boolean hit(double mx, double my, int x, int y, int w, int h) {
