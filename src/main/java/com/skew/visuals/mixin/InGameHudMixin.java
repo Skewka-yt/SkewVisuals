@@ -2,7 +2,6 @@ package com.skew.visuals.mixin;
 
 import com.skew.visuals.SkewVisualsClient;
 import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.gui.DrawableHelper;
 import net.minecraft.client.gui.hud.InGameHud;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.entity.effect.StatusEffectInstance;
@@ -213,7 +212,7 @@ public class InGameHudMixin {
     }
 
     private void drawKey(MatrixStack matrices, int x, int y, int w, int h, String label, boolean pressed) {
-        DrawableHelper.fill(matrices, x, y, x + w, y + h, pressed ? 0xCC8A2BE2 : 0xAA0E0E16);
+        .fill(matrices, x, y, x + w, y + h, pressed ? 0xCC8A2BE2 : 0xAA0E0E16);
         int tw = client.textRenderer.getWidth(label);
         client.textRenderer.drawWithShadow(matrices, label, x + (w - tw) / 2, y + (h - 8) / 2, 0xFFFFFF);
     }
