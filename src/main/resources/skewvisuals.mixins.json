@@ -3,12 +3,7 @@
   "minVersion": "0.8",
   "package": "com.skew.visuals.mixin",
   "compatibilityLevel": "JAVA_21",
-  "client": [
-    "InGameHudMixin",
-    "HeldItemRendererMixin",
-    "InGameOverlayRendererMixin",
-    "GameRendererMixin"
-  ],
+  "client": [],
   "injectors": {
     "defaultRequire": 1
   }
