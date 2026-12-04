@@ -179,8 +179,49 @@ public class ClickGuiScreen extends Screen {
         });
     }
 
-    @Override
+  @Override
     public void render(MatrixStack matrices, int mouseX, int mouseY, float delta) {
         this.renderBackground(matrices);
         int w = 440, h = 255;
-        int x = (this.width - w) /
+        int x = (this.width - w) / 2, y = (this.height - h) / 2;
+
+        int borderCol = SkewVisualsClient.CONFIG.rgbBorder
+                ? Color.HSBtoRGB((System.currentTimeMillis() % 4000L) / 4000.0f, 0.8f, 1.0f)
+                : SkewVisualsClient.CONFIG.accentColor;
+
+        DrawableHelper.fill(matrices, x - 2, y - 2, x + w + 2, y + h + 2, borderCol);
+        DrawableHelper.fill(matrices, x, y, x + w, y + h, 0xEE0D0D14);
+        DrawableHelper.fill(matrices, x, y, x + w, y + 24, 0xFF161622);
+        DrawableHelper.fill(matrices, x + 133, y + 28, x + 134, y + h - 8, 0x44FFFFFF);
+
+        DrawableHelper.drawTextWithShadow(matrices, this.textRenderer, "§b§lSKEW VISUALS §fv1.1", x + 10, y + 8, 0xFFFFFF);
+        DrawableHelper.drawTextWithShadow(matrices, this.textRenderer, "§7by SKEW_YT", x + w - 75, y + 8, 0xAAAAAA);
+
+        if (!coopStatus.isEmpty()) DrawableHelper.drawTextWithShadow(matrices, this.textRenderer, coopStatus, x + 140, y + h - 18, 0xFFFFFF);
+
+        if (currentTab == 4) {
+            int fy = y + 64;
+            for (int i = 0; Math.min(SkewVisualsClient.CONFIG.friends.size(), 6) > i; i++) {
+                String fname = SkewVisualsClient.CONFIG.friends.get(i);
+                boolean online = FriendManager.isOnline(fname);
+                DrawableHelper.drawTextWithShadow(matrices, this.textRenderer, (online ? "§a[В СЕТИ] §f" : "§7[ОФФЛАЙН] §f") + fname, x + 145, fy + i * 22, 0xFFFFFF);
+            }
+        } else if (currentTab == 5) {
+            int iy = y + 114;
+            DrawableHelper.fill(matrices, x + 139, iy - 7, x + w - 11, iy + 97, borderCol);
+            DrawableHelper.fill(matrices, x + 140, iy - 6, x + w - 12, iy + 96, 0xFF13131F);
+            DrawableHelper.fill(matrices, x + 140, iy - 6, x + w - 12, iy + 12, 0xFF1E1E30);
+            DrawableHelper.drawTextWithShadow(matrices, this.textRenderer, t("§b§lКОМАНДА ПРОЕКТА SKEW VISUALS", "§b§lSKEW VISUALS TEAM"), x + 148, iy - 1, 0xFFFFFF);
+            DrawableHelper.drawTextWithShadow(matrices, this.textRenderer, "§5[DEV] §fSKEW_YT §8- §7" + t("Создатель и разработчик", "Creator & Developer"), x + 148, iy + 20, 0xFFFFFF);
+            DrawableHelper.drawTextWithShadow(matrices, this.textRenderer, "§b[BETA] §fKm1t1ion_YT §8- §7" + t("Бета-тестер", "Beta Tester"), x + 148, iy + 36, 0xFFFFFF);
+            DrawableHelper.drawTextWithShadow(matrices, this.textRenderer, "§b[BETA] §fsyxar1k §8- §7" + t("Бета-тестер", "Beta Tester"), x + 148, iy + 52, 0xFFFFFF);
+            DrawableHelper.fill(matrices, x + 146, iy + 68, x + w - 18, iy + 69, 0x33FFFFFF);
+            DrawableHelper.drawTextWithShadow(matrices, this.textRenderer, t("§7Привязка к ПК: §aОтключена (Свободный доступ)", "§7HWID Lock: §aDisabled (Free Access)"), x + 148, iy + 76, 0xAAAAAA);
+        }
+
+        super.render(matrices, mouseX, mouseY, delta);
+    }
+
+    @Override
+    public boolean shouldPause() { return false; }
+}
