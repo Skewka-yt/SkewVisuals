@@ -27,8 +27,8 @@ public class HudEditorScreen extends Screen {
     }
 
     @Override
-    public void render(GuiGraphicsExtractor g, int mouseX, int mouseY, float delta) {
-        this.renderBackground(g, mouseX, mouseY, delta);
+    public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float delta) {
+        this.extractBackground(g, mouseX, mouseY, delta);
         boolean ru = SkewVisualsClient.CONFIG.russian;
         g.drawCenteredString(this.font, ru ? "§bПеретаскивайте элементы мышкой" : "§bDrag HUD elements with mouse", this.width / 2, 10, 0xFFFFFF);
 
@@ -37,7 +37,7 @@ public class HudEditorScreen extends Screen {
         drawBox(g, SkewVisualsClient.CONFIG.armorX, SkewVisualsClient.CONFIG.armorY, 80, 24, "Armor HUD");
         drawBox(g, SkewVisualsClient.CONFIG.potionX, SkewVisualsClient.CONFIG.potionY, 90, 30, "Potion HUD");
 
-        super.render(g, mouseX, mouseY, delta);
+        super.extractRenderState(g, mouseX, mouseY, delta);
     }
 
     private void drawBox(GuiGraphicsExtractor g, int x, int y, int w, int h, String name) {
