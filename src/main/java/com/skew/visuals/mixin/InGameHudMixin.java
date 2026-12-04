@@ -182,7 +182,7 @@ public class InGameHudMixin {
             int py = SkewVisualsClient.CONFIG.potionY;
             int row = 0;
             for (StatusEffectInstance eff : client.player.getStatusEffects()) {
-                String name = eff.getEffectType().value().getName().getString();
+                String name = eff.getEffectType().getName().getString();
                 int sec = Math.max(0, eff.getDuration() / 20);
                 String dur = String.format("%d:%02d", sec / 60, sec % 60);
                 context.drawTextWithShadow(client.textRenderer, "§d" + name + " §7" + dur, px, py + row * 11, 0xFFFFFF);
