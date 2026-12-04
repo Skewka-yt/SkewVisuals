@@ -40,7 +40,7 @@ public class HudEditorScreen extends Screen {
         super.render(g, mouseX, mouseY, delta);
     }
 
-    private void drawBox(GuiGraphics g, int x, int y, int w, int h, String name) {
+    private void drawBox(GuiGraphicsExtractor g, int x, int y, int w, int h, String name) {
         g.fill(x, y, x + w, y + h, 0x998A2BE2);
         g.drawString(this.font, name, x + 4, y + 4, 0xFFFFFF);
     }
