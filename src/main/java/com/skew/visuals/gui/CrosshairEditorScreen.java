@@ -60,7 +60,7 @@ public class CrosshairEditorScreen extends Screen {
 
         g.fill(startX - 8, startY - 24, startX + 11 * cell + 8, startY + 11 * cell + 8, 0xE610101A);
         boolean ru = SkewVisualsClient.CONFIG.russian;
-        g.drawCenteredString(this.font, ru ? "§dРедактор прицела (ЛКМ - рисовать, ПКМ - стереть)" : "§dPixel Crosshair Editor (LMB - Draw, RMB - Erase)", cx, startY - 16, 0xFFFFFF);
+        g.centeredText(this.font, ru ? "§dРедактор прицела (ЛКМ - рисовать, ПКМ - стереть)" : "§dPixel Crosshair Editor (LMB - Draw, RMB - Erase)", cx, startY - 16, 0xFFFFFF);
 
         for (int row = 0; 11 > row; row++) {
             for (int col = 0; 11 > col; col++) {
