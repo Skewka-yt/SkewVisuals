@@ -152,3 +152,46 @@ public class SkewVisualsClient implements ClientModInitializer {
         }
 
         if (CONFIG.keystrokes) {
+            int kx = CONFIG.keystrokesX, ky = CONFIG.keystrokesY;
+            drawKey(g, client, kx + 22, ky, 20, 20, "W", client.options.keyUp.isDown());
+            drawKey(g, client, kx, ky + 22, 20, 20, "A", client.options.keyLeft.isDown());
+            drawKey(g, client, kx + 22, ky + 22, 20, 20, "S", client.options.keyDown.isDown());
+            drawKey(g, client, kx + 44, ky + 22, 20, 20, "D", client.options.keyRight.isDown());
+            drawKey(g, client, kx, ky + 44, 31, 18, "LMB " + getLmbCps(), client.options.keyAttack.isDown());
+            drawKey(g, client, kx + 33, ky + 44, 31, 18, "RMB " + getRmbCps(), client.options.keyUse.isDown());
+        }
+
+        if (CONFIG.potionHud) {
+            int px = CONFIG.potionX, py = CONFIG.potionY, row = 0;
+            for (MobEffectInstance eff : client.player.getActiveEffects()) {
+                String name = eff.getEffect().value().getDisplayName().getString();
+                int sec = Math.max(0, eff.getDuration() / 20);
+                g.drawString(client.font, String.format("§d%s §7%d:%02d", name, sec / 60, sec % 60), px, py + row * 11, 0xFFFFFF);
+                row++;
+            }
+        }
+
+        if (CONFIG.comboDisplay && COMBO_COUNT > 0) {
+            g.drawString(client.font, String.format("§dCombo: §f%dx §7| §b%.2fm", COMBO_COUNT, LAST_REACH), sw / 2 + 12, sh / 2 - 14, 0xFFFFFF);
+        }
+
+        if (CONFIG.targetHud && LAST_TARGET != null && LAST_TARGET.isAlive() && 4000L > now - LAST_TARGET_TIME) {
+            int tx = sw / 2 + 15, ty = sh / 2 + 24;
+            float pct = Math.min(1.0f, LAST_TARGET.getHealth() / Math.max(1.0f, LAST_TARGET.getMaxHealth()));
+            g.fill(tx, ty, tx + 115, ty + 28, 0xCC11111B);
+            g.fill(tx, ty, tx + 115, ty + 1, 0xFF8A2BE2);
+            g.drawString(client.font, LAST_TARGET.getName().getString(), tx + 5, ty + 4, 0xFFFFFF);
+            g.fill(tx + 5, ty + 16, tx + 110, ty + 23, 0xFF2B2B3D);
+            g.fill(tx + 5, ty + 16, tx + 5 + (int) (105 * pct), ty + 23, 0xFF00F5D4);
+        }
+    }
+
+    private static void drawKey(GuiGraphics g, Minecraft client, int x, int y, int w, int h, String label, boolean pressed) {
+        g.fill(x, y, x + w, y + h, pressed ? 0xCC8A2BE2 : 0xAA0E0E16);
+        int tw = client.font.width(label);
+        g.drawString(client.font, label, x + (w - tw) / 2, y + (h - 8) / 2, 0xFFFFFF);
+    }
+
+    public static int getLmbCps() { return LMB_CLICKS.size(); }
+    public static int getRmbCps() { return RMB_CLICKS.size(); }
+}
