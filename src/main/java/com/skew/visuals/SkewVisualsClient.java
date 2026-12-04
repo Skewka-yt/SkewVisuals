@@ -8,13 +8,14 @@ import com.skew.visuals.render.WorldVisualRenderer;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
-import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
+import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.fabricmc.fabric.api.event.player.AttackEntityCallback;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.LivingEntity;
@@ -93,9 +94,9 @@ public class SkewVisualsClient implements ClientModInitializer {
                     };
                     for (int i = 0; 10 > i; i++) {
                         Minecraft.getInstance().particleEngine.createParticle(type,
-                                target.getX() + (level.random.nextDouble() - 0.5) * 0.8,
+                                target.getX() + (level.getRandom().nextDouble() - 0.5) * 0.8,
                                 target.getY() + target.getBbHeight() * 0.6,
-                                target.getZ() + (level.random.nextDouble() - 0.5) * 0.8,
+                                target.getZ() + (level.getRandom().nextDouble() - 0.5) * 0.8,
                                 0, 0.08, 0);
                     }
                 }
@@ -103,7 +104,7 @@ public class SkewVisualsClient implements ClientModInitializer {
             return InteractionResult.PASS;
         });
 
-        HudRenderCallback.EVENT.register((g, tickCounter) -> renderHud(g));
+        HudElementRegistry.addLast(Identifier.fromNamespaceAndPath("skewvisuals", "hud"), (g, tickCounter) -> renderHud(g));
     }
     private static void renderHud(GuiGraphicsExtractor g) {
         Minecraft client = Minecraft.getInstance();
