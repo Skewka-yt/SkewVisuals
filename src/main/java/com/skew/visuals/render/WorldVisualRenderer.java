@@ -2,75 +2,75 @@ package com.skew.visuals.render;
 
 import com.skew.visuals.SkewVisualsClient;
 import com.skew.visuals.manager.CosmeticManager;
-import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.network.AbstractClientPlayerEntity;
-import net.minecraft.particle.ParticleTypes;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.player.AbstractClientPlayer;
+import net.minecraft.core.particles.ParticleTypes;
 
 public class WorldVisualRenderer {
     private static boolean wasOnGround = true;
     private static int tickCounter = 0;
 
-    public static void tickPlayer(MinecraftClient client) {
-        if (client.player == null || client.world == null) return;
+    public static void tickPlayer(Minecraft client) {
+        if (client.player == null || client.level == null) return;
         tickCounter++;
 
         if (SkewVisualsClient.CONFIG.jumpCircles) {
-            if (!wasOnGround && client.player.isOnGround()) {
+            if (!wasOnGround && client.player.onGround()) {
                 for (int a = 0; 360 > a; a += 15) {
                     double rad = Math.toRadians(a);
-                    client.particleManager.addParticle(ParticleTypes.END_ROD,
+                    client.particleEngine.createParticle(ParticleTypes.END_ROD,
                             client.player.getX() + Math.cos(rad) * 0.6,
                             client.player.getY() + 0.05,
                             client.player.getZ() + Math.sin(rad) * 0.6,
                             Math.cos(rad) * 0.06, 0.01, Math.sin(rad) * 0.06);
                 }
             }
-            wasOnGround = client.player.isOnGround();
+            wasOnGround = client.player.onGround();
         }
 
-        if (SkewVisualsClient.CONFIG.playerTrail && client.player.getVelocity().horizontalLengthSquared() > 0.002) {
-            client.particleManager.addParticle(ParticleTypes.WITCH,
+        if (SkewVisualsClient.CONFIG.playerTrail && client.player.getDeltaMovement().horizontalDistanceSqr() > 0.002) {
+            client.particleEngine.createParticle(ParticleTypes.WITCH,
                     client.player.getX(), client.player.getY() + 0.1, client.player.getZ(), 0, 0.01, 0);
         }
 
         if (tickCounter % 2 == 0) {
-            for (AbstractClientPlayerEntity p : client.world.getPlayers()) {
+            for (AbstractClientPlayer p : client.level.players()) {
                 boolean isSelf = (p == client.player);
-                if (isSelf && client.options.getPerspective().isFirstPerson()) continue;
+                if (isSelf && client.options.getCameraType().isFirstPerson()) continue;
                 String name = p.getName().getString();
 
                 if (CosmeticManager.shouldRenderHat(name, isSelf)) {
                     double ang = (System.currentTimeMillis() % 2000L) / 2000.0 * Math.PI * 2.0;
-                    client.particleManager.addParticle(ParticleTypes.ELECTRIC_SPARK,
+                    client.particleEngine.createParticle(ParticleTypes.ELECTRIC_SPARK,
                             p.getX() + Math.cos(ang) * 0.35,
-                            p.getY() + p.getHeight() + 0.25,
+                            p.getY() + p.getBbHeight() + 0.25,
                             p.getZ() + Math.sin(ang) * 0.35,
                             0, 0, 0);
                 }
                 if (isSelf && SkewVisualsClient.CONFIG.cyberHalo) {
                     double ang = (System.currentTimeMillis() % 1500L) / 1500.0 * Math.PI * 2.0;
-                    client.particleManager.addParticle(ParticleTypes.END_ROD,
+                    client.particleEngine.createParticle(ParticleTypes.END_ROD,
                             p.getX() + Math.cos(ang) * 0.38,
-                            p.getY() + p.getHeight() + 0.32,
+                            p.getY() + p.getBbHeight() + 0.32,
                             p.getZ() + Math.sin(ang) * 0.38,
                             0, 0, 0);
                 }
                 if (isSelf && SkewVisualsClient.CONFIG.feetAura) {
                     double ang = (System.currentTimeMillis() % 1800L) / 1800.0 * Math.PI * 2.0;
-                    client.particleManager.addParticle(ParticleTypes.SOUL_FIRE_FLAME,
+                    client.particleEngine.createParticle(ParticleTypes.SOUL_FIRE_FLAME,
                             p.getX() + Math.cos(ang) * 0.6,
                             p.getY() + 0.08,
                             p.getZ() + Math.sin(ang) * 0.6,
                             0, 0.01, 0);
                 }
                 if (isSelf && SkewVisualsClient.CONFIG.cyberWings) {
-                    double yawRad = Math.toRadians(p.bodyYaw);
+                    double yawRad = Math.toRadians(p.yBodyRot);
                     double sideX = Math.cos(yawRad) * 0.65;
                     double sideZ = Math.sin(yawRad) * 0.65;
                     double backX = Math.sin(yawRad) * 0.35;
                     double backZ = -Math.cos(yawRad) * 0.35;
-                    client.particleManager.addParticle(ParticleTypes.END_ROD, p.getX() + sideX + backX, p.getY() + 1.25, p.getZ() + sideZ + backZ, 0, 0, 0);
-                    client.particleManager.addParticle(ParticleTypes.END_ROD, p.getX() - sideX + backX, p.getY() + 1.25, p.getZ() - sideZ + backZ, 0, 0, 0);
+                    client.particleEngine.createParticle(ParticleTypes.END_ROD, p.getX() + sideX + backX, p.getY() + 1.25, p.getZ() + sideZ + backZ, 0, 0, 0);
+                    client.particleEngine.createParticle(ParticleTypes.END_ROD, p.getX() - sideX + backX, p.getY() + 1.25, p.getZ() - sideZ + backZ, 0, 0, 0);
                 }
             }
         }
