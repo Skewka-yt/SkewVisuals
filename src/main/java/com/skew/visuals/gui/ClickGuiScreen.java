@@ -2,7 +2,7 @@ package com.skew.visuals.gui;
 
 import com.skew.visuals.SkewVisualsClient;
 import com.skew.visuals.manager.FriendManager;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
@@ -179,7 +179,7 @@ public class ClickGuiScreen extends Screen {
     }
 
     @Override
-    public void render(GuiGraphics g, int mouseX, int mouseY, float delta) {
+    public void render(GuiGraphicsExtractor g, int mouseX, int mouseY, float delta) {
         this.renderBackground(g, mouseX, mouseY, delta);
         int w = 440, h = 255;
         int x = (this.width - w) / 2, y = (this.height - h) / 2;
