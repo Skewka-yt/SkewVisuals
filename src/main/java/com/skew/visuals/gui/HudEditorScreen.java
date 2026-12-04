@@ -1,7 +1,6 @@
 package com.skew.visuals.gui;
 
 import com.skew.visuals.SkewVisualsClient;
-import net.minecraft.client.gui.DrawableHelper;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.util.math.MatrixStack;
@@ -30,7 +29,7 @@ public class HudEditorScreen extends Screen {
     public void render(MatrixStack matrices, int mouseX, int mouseY, float delta) {
         this.renderBackground(matrices);
         boolean ru = SkewVisualsClient.CONFIG.russian;
-        DrawableHelper.drawCenteredTextWithShadow(matrices, this.textRenderer, ru ? "§bПеретаскивайте элементы мышкой" : "§bDrag HUD elements with mouse", this.width / 2, 10, 0xFFFFFF);
+        drawCenteredTextWithShadow(matrices, this.textRenderer, ru ? "§bПеретаскивайте элементы мышкой" : "§bDrag HUD elements with mouse", this.width / 2, 10, 0xFFFFFF);
 
         drawBox(matrices, SkewVisualsClient.CONFIG.watermarkX, SkewVisualsClient.CONFIG.watermarkY, 120, 16, "Watermark");
         drawBox(matrices, SkewVisualsClient.CONFIG.keystrokesX, SkewVisualsClient.CONFIG.keystrokesY, 64, 62, "Keystrokes");
@@ -41,8 +40,8 @@ public class HudEditorScreen extends Screen {
     }
 
     private void drawBox(MatrixStack matrices, int x, int y, int w, int h, String name) {
-        DrawableHelper.fill(matrices, x, y, x + w, y + h, 0x998A2BE2);
-        DrawableHelper.drawTextWithShadow(matrices, this.textRenderer, name, x + 4, y + 4, 0xFFFFFF);
+        fill(matrices, x, y, x + w, y + h, 0x998A2BE2);
+        drawTextWithShadow(matrices, this.textRenderer, name, x + 4, y + 4, 0xFFFFFF);
     }
 
     @Override
