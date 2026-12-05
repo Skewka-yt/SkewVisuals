@@ -180,7 +180,6 @@ public class ClickGuiScreen extends Screen {
 
   @Override
     public void render(DrawContext context, int mouseX, int mouseY, float delta) {
-        this.renderBackground(context, mouseX, mouseY, delta);
         int w = 440, h = 255;
         int x = (this.width - w) / 2, y = (this.height - h) / 2;
 
