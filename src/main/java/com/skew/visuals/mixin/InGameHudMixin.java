@@ -192,30 +192,19 @@ public class InGameHudMixin {
         }
 
         if (SkewVisualsClient.CONFIG.comboDisplay && SkewVisualsClient.COMBO_COUNT > 0) {
-            String comboTxt = String.format("§dCombo: §f%dx §7| §b%.2fm", SkewVisualsClient.COMBO_COUNT, SkewVisualsClient.LAST_REACH);
-            context.drawTextWithShadow(client.textRenderer, comboTxt, sw / 2 + 12, sh / 2 - 14, 0xFFFFFF);
+            String dmgTxt = SkewVisualsClient.LAST_DEALT_DAMAGE > 0.05f ? String.format(" §7| §c-%.1f❤", SkewVisualsClient.LAST_DEALT_DAMAGE) : "";
+            context.drawTextWithShadow(client.textRenderer, String.format("§dCombo: §f%dx%s", SkewVisualsClient.COMBO_COUNT, dmgTxt), sw / 2 + 12, sh / 2 - 14, 0xFFFFFF);
         }
 
-        if (SkewVisualsClient.CONFIG.targetHud && SkewVisualsClient.LAST_TARGET != null
-                && SkewVisualsClient.LAST_TARGET.isAlive()
-                && 4000L > now - SkewVisualsClient.LAST_TARGET_TIME) {
-            int tx = sw / 2 + 15;
-            int ty = sh / 2 + 24;
-            float hp = SkewVisualsClient.LAST_TARGET.getHealth();
+        if (SkewVisualsClient.CONFIG.targetHud && SkewVisualsClient.LAST_TARGET != null && SkewVisualsClient.LAST_TARGET.isAlive() && 4000L > now - SkewVisualsClient.LAST_TARGET_TIME) {
+            int tx = sw / 2 + 15, ty = sh / 2 + 24;
+            float hp = Math.max(0.0f, SkewVisualsClient.LAST_TARGET.getHealth());
             float maxHp = Math.max(1.0f, SkewVisualsClient.LAST_TARGET.getMaxHealth());
             float pct = Math.min(1.0f, hp / maxHp);
-
-            context.fill(tx, ty, tx + 115, ty + 28, 0xCC11111B);
-            context.fill(tx, ty, tx + 115, ty + 1, 0xFF8A2BE2);
-            context.drawTextWithShadow(client.textRenderer, SkewVisualsClient.LAST_TARGET.getName().getString(), tx + 5, ty + 4, 0xFFFFFF);
-            context.fill(tx + 5, ty + 16, tx + 110, ty + 23, 0xFF2B2B3D);
-            context.fill(tx + 5, ty + 16, tx + 5 + (int) (105 * pct), ty + 23, 0xFF00F5D4);
+            String hpLabel = String.format("§f%s §c%.1f❤", SkewVisualsClient.LAST_TARGET.getName().getString(), hp);
+            context.fill(tx, ty, tx + 125, ty + 28, 0xCC11111B);
+            context.fill(tx, ty, tx + 125, ty + 1, 0xFF8A2BE2);
+            context.drawTextWithShadow(client.textRenderer, hpLabel, tx + 5, ty + 4, 0xFFFFFF);
+            context.fill(tx + 5, ty + 16, tx + 120, ty + 23, 0xFF2B2B3D);
+            context.fill(tx + 5, ty + 16, tx + 5 + (int) (115 * pct), ty + 23, 0xFF00F5D4);
         }
-    }
-
-    private void drawKey(DrawContext context, int x, int y, int w, int h, String label, boolean pressed) {
-        context.fill(x, y, x + w, y + h, pressed ? 0xCC8A2BE2 : 0xAA0E0E16);
-        int tw = client.textRenderer.getWidth(label);
-        context.drawTextWithShadow(client.textRenderer, label, x + (w - tw) / 2, y + (h - 8) / 2, 0xFFFFFF);
-    }
-}
