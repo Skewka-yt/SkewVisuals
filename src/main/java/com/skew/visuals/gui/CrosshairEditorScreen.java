@@ -51,7 +51,6 @@ public class CrosshairEditorScreen extends Screen {
 
     @Override
     public void render(DrawContext context, int mouseX, int mouseY, float delta) {
-        this.renderBackground(context, mouseX, mouseY, delta);
         int cx = this.width / 2;
         int cy = this.height / 2 - 15;
         int cell = 12;
