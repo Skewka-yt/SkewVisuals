@@ -124,4 +124,9 @@ public class InGameHudMixin {
         }
     }
 
-    private static void drawKey(DrawContext context, MinecraftClient client, int x, int y, int w, int h, String label, boolea
+  private static void drawKey(DrawContext context, MinecraftClient client, int x, int y, int w, int h, String label, boolean pressed) {
+        context.fill(x, y, x + w, y + h, pressed ? 0xCC8A2BE2 : 0xAA0E0E16);
+        int tw = client.textRenderer.getWidth(label);
+        context.drawTextWithShadow(client.textRenderer, label, x + (w - tw) / 2, y + (h - 8) / 2, 0xFFFFFF);
+    }
+}
