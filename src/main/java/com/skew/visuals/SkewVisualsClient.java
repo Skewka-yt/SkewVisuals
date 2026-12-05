@@ -13,9 +13,9 @@ import net.minecraft.client.util.InputUtil;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.LightningEntity;
 import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.SpawnReason;
 import net.minecraft.particle.ParticleTypes;
 import net.minecraft.util.ActionResult;
+import net.minecraft.util.Identifier;
 import org.lwjgl.glfw.GLFW;
 
 import java.util.ArrayDeque;
@@ -29,7 +29,8 @@ public class SkewVisualsClient implements ClientModInitializer {
     public static LivingEntity LAST_TARGET = null;
     public static long LAST_TARGET_TIME = 0L;
     public static int COMBO_COUNT = 0;
-    public static double LAST_REACH = 0.0;
+    public static float LAST_TARGET_HP = -1.0f;
+    public static float LAST_DEALT_DAMAGE = 0.0f;
 
     private static final Deque<Long> LMB_CLICKS = new ArrayDeque<>();
     private static final Deque<Long> RMB_CLICKS = new ArrayDeque<>();
@@ -39,12 +40,13 @@ public class SkewVisualsClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         CONFIG = VisualConfig.load();
+        KeyBinding.Category category = KeyBinding.Category.create(Identifier.of("skewvisuals", "main"));
 
         MENU_KEY = KeyBindingHelper.registerKeyBinding(new KeyBinding(
-                "key.skewvisuals.menu", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_RIGHT_SHIFT, KeyBinding.Category.MISC
+                "key.skewvisuals.menu", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_RIGHT_SHIFT, category
         ));
         ZOOM_KEY = KeyBindingHelper.registerKeyBinding(new KeyBinding(
-                "key.skewvisuals.zoom", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_C, KeyBinding.Category.MISC
+                "key.skewvisuals.zoom", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_C, category
         ));
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
@@ -69,16 +71,33 @@ public class SkewVisualsClient implements ClientModInitializer {
 
             if (client.player.hurtTime > 0) COMBO_COUNT = 0;
 
+            if (LAST_TARGET != null) {
+                float curHp = LAST_TARGET.getHealth();
+                if (LAST_TARGET_HP > curHp && LAST_TARGET_HP > 0) {
+                    LAST_DEALT_DAMAGE = LAST_TARGET_HP - curHp;
+                }
+                LAST_TARGET_HP = curHp;
+                if (CONFIG.killEffect && (!LAST_TARGET.isAlive() || 0.0f >= curHp)) {
+                    LightningEntity bolt = new LightningEntity(EntityType.LIGHTNING_BOLT, client.world);
+                    bolt.refreshPositionAfterTeleport(LAST_TARGET.getX(), LAST_TARGET.getY(), LAST_TARGET.getZ());
+                    client.world.addEntity(bolt);
+                    LAST_TARGET = null;
+                }
+            }
+
             FriendManager.tick(client);
             WorldVisualRenderer.tickPlayer(client);
         });
 
         AttackEntityCallback.EVENT.register((player, world, hand, entity, hitResult) -> {
             if (world.isClient() && entity instanceof LivingEntity target) {
+                if (LAST_TARGET != target) {
+                    LAST_TARGET_HP = target.getHealth();
+                    LAST_DEALT_DAMAGE = 0.0f;
+                }
                 LAST_TARGET = target;
                 LAST_TARGET_TIME = System.currentTimeMillis();
                 COMBO_COUNT++;
-                LAST_REACH = player.getEntityPos().distanceTo(target.getEntityPos());
 
                 if (CONFIG.hitParticles) {
                     var type = switch (CONFIG.hitParticleType % 4) {
@@ -88,18 +107,11 @@ public class SkewVisualsClient implements ClientModInitializer {
                         default -> ParticleTypes.HEART;
                     };
                     for (int i = 0; 10 > i; i++) {
-                       net.minecraft.client.MinecraftClient.getInstance().particleManager.addParticle(type,
+                        world.addParticleClient(type,
                                 target.getX() + (world.random.nextDouble() - 0.5) * 0.8,
                                 target.getY() + target.getHeight() * 0.6,
                                 target.getZ() + (world.random.nextDouble() - 0.5) * 0.8,
                                 0, 0.08, 0);
-                    }
-                }
-                if (CONFIG.killEffect && (target.getHealth() <= 1.0f || target.isDead())) {
-                    LightningEntity bolt = EntityType.LIGHTNING_BOLT.create(world, SpawnReason.EVENT);
-                    if (bolt != null) {
-                        bolt.refreshPositionAfterTeleport(target.getX(), target.getY(), target.getZ());
-                        ((net.minecraft.client.world.ClientWorld) world).addEntity(bolt);
                     }
                 }
             }
