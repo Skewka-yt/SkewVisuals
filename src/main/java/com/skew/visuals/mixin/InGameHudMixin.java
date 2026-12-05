@@ -123,4 +123,13 @@ public class InGameHudMixin {
             context.fill(tx, ty, tx + 125, ty + 1, 0xFF8A2BE2);
             context.drawTextWithShadow(client.textRenderer, hpLabel, tx + 5, ty + 4, 0xFFFFFF);
             context.fill(tx + 5, ty + 16, tx + 120, ty + 23, 0xFF2B2B3D);
-            context.f
+            context.fill(tx + 5, ty + 16, tx + 5 + (int) (115 * pct), ty + 23, 0xFF00F5D4);
+        }
+    }
+
+    private static void drawKey(DrawContext context, MinecraftClient client, int x, int y, int w, int h, String label, boolean pressed) {
+        context.fill(x, y, x + w, y + h, pressed ? 0xCC8A2BE2 : 0xAA0E0E16);
+        int tw = client.textRenderer.getWidth(label);
+        context.drawTextWithShadow(client.textRenderer, label, x + (w - tw) / 2, y + (h - 8) / 2, 0xFFFFFF);
+    }
+}
