@@ -1,3 +1,4 @@
+import net.minecraft.entity.EquipmentSlot;
 package com.skew.visuals.mixin;
 
 import com.skew.visuals.SkewVisualsClient;
@@ -83,16 +84,17 @@ public class InGameHudMixin {
         }
 
         if (SkewVisualsClient.CONFIG.armorHud) {
-            int ax = SkewVisualsClient.CONFIG.armorX, ay = SkewVisualsClient.CONFIG.armorY, idx = 0;
-            for (ItemStack stack : client.player.getArmorItems()) {
-                if (!stack.isEmpty()) {
-                    context.drawItem(stack, ax + idx * 18, ay);
-                    context.drawStackOverlay(client.textRenderer, stack, ax + idx * 18, ay);
-                    idx++;
-                }
-            }
-        }
-
+         int ax = SkewVisualsClient.CONFIG.armorX, ay = SkewVisualsClient.CONFIG.armorY, idx = 0;
+         EquipmentSlot[] slots = {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET};
+         for (EquipmentSlot slot : slots) {
+             ItemStack stack = client.player.getEquippedStack(slot);
+             if (!stack.isEmpty()) {
+                 context.drawItem(stack, ax + idx * 18, ay);
+                 context.drawStackOverlay(client.textRenderer, stack, ax + idx * 18, ay);
+                 idx++;
+             }
+         }
+     }
         if (SkewVisualsClient.CONFIG.potionHud) {
             int px = SkewVisualsClient.CONFIG.potionX, py = SkewVisualsClient.CONFIG.potionY, row = 0;
             for (StatusEffectInstance eff : client.player.getStatusEffects()) {
